@@ -33,7 +33,13 @@ const mensagens = {
 
 <div class="mapa" data-lat={lat} data-lng={lng} data-textos={JSON.stringify(mensagens)}>
   <div class="mapa__tela" role="region" aria-label={t.mapa.aria}>
-    <p class="mapa__aviso" data-aviso>{t.mapa.carregando}</p>
+  </div>
+  <div class="mapa__aviso" data-aviso>
+    <p data-aviso-texto>{t.mapa.carregando}</p>
+    <button type="button" class="mapa__recarregar" data-recarregar hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      {t.mapa.recarregar}
+    </button>
   </div>
   <div class="mapa__cartao">
     <img class="mapa__selo" src="/marca/selo.png" alt="" width="56" height="57" />
@@ -68,6 +74,8 @@ const mensagens = {
     const txt = JSON.parse(raiz.dataset.textos ?? "{}");
     const tela = raiz.querySelector<HTMLElement>(".mapa__tela")!;
     const aviso = raiz.querySelector<HTMLElement>("[data-aviso]")!;
+    const avisoTexto = raiz.querySelector<HTMLElement>("[data-aviso-texto]")!;
+    const recarregar = raiz.querySelector<HTMLButtonElement>("[data-recarregar]")!;
     const tempo = raiz.querySelector<HTMLElement>("[data-tempo]")!;
     const botao = raiz.querySelector<HTMLButtonElement>("[data-calcular]")!;
     let mapa: any = null;
@@ -85,9 +93,29 @@ const mensagens = {
     );
     observador.observe(raiz);
 
+    recarregar.addEventListener("click", () => iniciar());
+
+    function mostrarAviso(texto: string, comBotao: boolean) {
+      avisoTexto.textContent = texto;
+      recarregar.hidden = !comBotao;
+      aviso.hidden = false;
+    }
+
+    function falhar() {
+      clearTimeout(prazoMapa);
+      mapa?.remove();
+      mapa = null;
+      mostrarAviso(txt.semMapa, true);
+    }
+
+    let prazoMapa: ReturnType<typeof setTimeout> | undefined;
+
     async function iniciar() {
+      mapa?.remove();
+      mapa = null;
+      mostrarAviso(txt.carregando, false);
       if (!suportaWebGL()) {
-        aviso.textContent = txt.semMapa;
+        mostrarAviso(txt.semMapa, true);
         return;
       }
       try {
@@ -105,16 +133,24 @@ const mensagens = {
         const pino = document.createElement("div");
         pino.className = "mapa__pino";
         new maplibre.Marker({ element: pino }).setLngLat([destino.lng, destino.lat]).addTo(mapa);
-        mapa.once("load", () => {
-          aviso.remove();
+        const este = mapa;
+        // Sem desenhar em 12 s (rede lenta, serviço fora do ar), vale como falha.
+        clearTimeout(prazoMapa);
+        prazoMapa = setTimeout(() => {
+          if (mapa === este && !este.loaded()) falhar();
+        }, 12000);
+        este.once("load", () => {
+          clearTimeout(prazoMapa);
+          aviso.hidden = true;
           // atribuição recolhida no "i" (no celular ela abria por cima do mapa)
           tela.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
         });
-        mapa.on("error", () => {
-          if (!mapa.loaded()) aviso.textContent = txt.semMapa;
+        // Erro de um bloco do mapa não derruba nada; só falha se nem o estilo carregou.
+        este.on("error", () => {
+          if (mapa === este && !este.isStyleLoaded() && !este.loaded()) falhar();
         });
       } catch {
-        aviso.textContent = txt.semMapa;
+        falhar();
       }
     }
 
@@ -239,11 +275,42 @@ const mensagens = {
     height: clamp(24rem, 55vw, 34rem);
   }
   .mapa__aviso {
-    display: grid;
-    place-items: center;
-    height: 100%;
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: clamp(24rem, 55vw, 34rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding-left: min(28rem, 40%);
     color: rgba(244, 240, 232, 0.6);
     font-size: 0.95rem;
+    text-align: center;
+    pointer-events: none;
+  }
+  .mapa__aviso[hidden] {
+    display: none;
+  }
+  .mapa__recarregar {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.9rem;
+    padding: 0 1.4rem;
+    border: 1px solid rgba(244, 240, 232, 0.25);
+    border-radius: 999px;
+    background: rgba(244, 240, 232, 0.06);
+    color: var(--branco);
+    font: 500 0.95rem/1 var(--sans);
+    cursor: pointer;
+  }
+  .mapa__recarregar:hover {
+    background: rgba(244, 240, 232, 0.14);
+  }
+  .mapa__recarregar[hidden] {
+    display: none;
   }
   .mapa :global(.mapa__pino) {
     width: 3.25rem;
@@ -353,8 +420,12 @@ const mensagens = {
       border-top: 1px solid rgba(244, 240, 232, 0.1);
       box-shadow: none;
     }
-    .mapa__tela {
+    .mapa__tela,
+    .mapa__aviso {
       height: 20rem;
+    }
+    .mapa__aviso {
+      padding-left: 0;
     }
   }
 </style>

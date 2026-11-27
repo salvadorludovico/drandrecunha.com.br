@@ -185,6 +185,7 @@ const pt = {
     bairro: "Setor Jaó · Goiânia",
     carregando: "Carregando mapa…",
     semMapa: "Não foi possível carregar o mapa.",
+    recarregar: "Tentar de novo",
     calcular: "Ver quanto tempo leva daqui",
     calculando: "Localizando você…",
     privacidade:
@@ -388,6 +389,7 @@ const en: Textos = {
     bairro: "Setor Jaó · Goiânia",
     carregando: "Loading map…",
     semMapa: "The map could not be loaded.",
+    recarregar: "Try again",
     calcular: "See how long it takes from here",
     calculando: "Finding your location…",
     privacidade:
