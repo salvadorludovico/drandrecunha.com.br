@@ -22,6 +22,7 @@ const dadosEstruturados = {
   url: site + t.caminho,
   medicalSpecialty: ["Gynecologic", "Psychiatric"],
   availableLanguage: ["pt-BR"],
+  telephone: consultorio.whatsapp ? "+" + consultorio.whatsapp : undefined,
   address: {
     "@type": "PostalAddress",
     streetAddress: endereco.linha1,

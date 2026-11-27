@@ -255,7 +255,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
           <p class="agendar__oficial">
             {
               consultorio.whatsappExibicao ? (
-                <strong>{consultorio.whatsappExibicao}</strong>
+                <a class="agendar__telefone" href={`tel:+${consultorio.whatsapp}`}><strong>{consultorio.whatsappExibicao}</strong></a>
               ) : (
                 <Pendente texto={t.pendente.whatsapp} />
               )
@@ -1165,5 +1165,11 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
       width: 2.2rem;
       height: 2.2rem;
     }
+  }
+  .agendar__telefone {
+    text-decoration: none;
+  }
+  .agendar__telefone:hover strong {
+    color: var(--luz);
   }
 </style>

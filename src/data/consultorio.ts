@@ -7,8 +7,8 @@ export const consultorio = {
   nomeCompleto: "Prof. Dr. André Marquez Cunha",
   crm: null as string | null, // ex.: "CRM-GO 00000"
   rqe: null as string | null, // ex.: "RQE 0000"
-  whatsapp: null as string | null, // só dígitos, com 55 e DDD: "5562900000000"
-  whatsappExibicao: null as string | null, // "(62) 90000-0000"
+  whatsapp: "5562999152300" as string | null, // só dígitos, com 55 e DDD
+  whatsappExibicao: "(62) 99915-2300" as string | null,
   instagram: null as string | null, // "https://instagram.com/..."
   contatoEventos: null as string | null, // e-mail profissional no domínio
   lattes: "http://lattes.cnpq.br/5403083415327334",
