@@ -6,16 +6,17 @@ import type { Textos } from "../i18n/textos";
 interface Props {
   t: Textos;
   atual: "pt" | "en";
+  caminhos?: { pt: string; en: string };
 }
-const { t, atual } = Astro.props;
+const { t, atual, caminhos = { pt: "/", en: "/en/" } } = Astro.props;
 ---
 
 <div class="idioma" role="group" aria-label={t.idioma.rotulo}>
-  <a href="/" hreflang="pt-BR" lang="pt-BR" data-idioma="pt" aria-current={atual === "pt" ? "true" : undefined} title={t.idioma.pt}>
+  <a href={caminhos.pt} hreflang="pt-BR" lang="pt-BR" data-idioma="pt" aria-current={atual === "pt" ? "true" : undefined} title={t.idioma.pt}>
     <Bandeira pais="br" />
     <span class="visualmente-oculto">{t.idioma.pt}</span>
   </a>
-  <a href="/en/" hreflang="en" lang="en" data-idioma="en" aria-current={atual === "en" ? "true" : undefined} title={t.idioma.en}>
+  <a href={caminhos.en} hreflang="en" lang="en" data-idioma="en" aria-current={atual === "en" ? "true" : undefined} title={t.idioma.en}>
     <Bandeira pais="us" />
     <span class="visualmente-oculto">{t.idioma.en}</span>
   </a>

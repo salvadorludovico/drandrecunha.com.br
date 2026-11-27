@@ -8,8 +8,10 @@ import { textos, type Idioma } from "../i18n/textos";
 
 interface Props {
   idioma: Idioma;
+  semIndice?: boolean; // páginas de teste ficam fora do Google
 }
-const { idioma } = Astro.props;
+const { idioma, semIndice = false } = Astro.props;
+const raiz = Astro.url.pathname === "/";
 const t = textos[idioma];
 const site = Astro.site?.toString().replace(/\/$/, "") ?? "";
 
@@ -46,7 +48,7 @@ const dadosEstruturados = {
       A página em inglês nunca redireciona (um link compartilhado para /en/ abre em inglês).
     -->
     {
-      idioma === "pt" && (
+      raiz && (
         <script is:inline>
           (function () {
             try {
@@ -66,6 +68,7 @@ const dadosEstruturados = {
     <link rel="alternate" hreflang="en" href={site + "/en/"} />
     <link rel="alternate" hreflang="x-default" href={site + "/"} />
     <meta name="color-scheme" content="light dark" />
+    {semIndice && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#0b0f17" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={idioma === "pt" ? "pt_BR" : "en_US"} />

@@ -5,13 +5,18 @@ import Pendente from "./Pendente.astro";
 import Desenho from "./Desenho.astro";
 import TrocaIdioma from "./TrocaIdioma.astro";
 import Mapa from "./Mapa.astro";
+import HeroConsultorio from "./HeroConsultorio.astro";
 import { consultorio, linkAgendar, temasVisual, fotos } from "../data/consultorio";
 import { textos, type Idioma } from "../i18n/textos";
 
 interface Props {
   idioma: Idioma;
+  // "consultorio" = variante de teste da primeira tela (/teste/consultorio/)
+  hero?: "foto" | "consultorio";
 }
-const { idioma } = Astro.props;
+const { idioma, hero = "foto" } = Astro.props;
+const teste = hero === "consultorio";
+const caminhos = teste ? { pt: "/teste/consultorio/", en: "/en/teste/consultorio/" } : { pt: "/", en: "/en/" };
 const t = textos[idioma];
 const agendar = linkAgendar(t.mensagemWhatsapp);
 const externo = agendar.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {};
@@ -19,7 +24,7 @@ const { endereco } = consultorio;
 const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
 ---
 
-<Base idioma={idioma}>
+<Base idioma={idioma} semIndice={teste}>
   <!-- Barra flutuante (referência: Peter Attia) -->
   <header class="barra">
     <a class="barra__nome" href="#inicio"><img class="barra__logo" src="/marca/selo.png" alt="" width="40" height="41" /><span>Dr. André <span class="barra__meio">Marquez </span><span class="barra__fim">Cunha</span></span></a>
@@ -50,12 +55,16 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
       </div>
       <a href="#perguntas">{t.nav.perguntas}</a>
     </nav>
-    <TrocaIdioma t={t} atual={idioma} />
+    <TrocaIdioma t={t} atual={idioma} caminhos={caminhos} />
     <a class="pilula pilula--escura barra__agendar" href={agendar} {...externo}>{t.nav.agendar}</a>
   </header>
 
   <main id="conteudo">
     <!-- 1. Primeira tela: nome em três linhas (referência: Lanserhof), camadas que se movem ao rolar -->
+    {
+      hero === "consultorio" ? (
+        <HeroConsultorio t={t} agendar={agendar} externo={externo} />
+      ) : (
     <section id="inicio" class="hero">
       <div class="hero__foto" aria-hidden={fotos.hero ? undefined : "true"}>
         {
@@ -85,6 +94,8 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
       </div>
       <p class="hero__lugar">{t.hero.lugar}</p>
     </section>
+      )
+    }
 
     <!-- 2. Credenciais: quatro posições, cada uma troca na sua vez -->
     <section class="pilha" aria-label={t.pilha.aria}>
@@ -1193,5 +1204,10 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     .barra__nome {
       gap: 0.5rem;
     }
+  }
+  /* com o logo, o nome não pode ser espremido: no celular ele já vira só "Dr. André" */
+  .barra__nome {
+    flex-shrink: 0;
+    overflow: visible;
   }
 </style>

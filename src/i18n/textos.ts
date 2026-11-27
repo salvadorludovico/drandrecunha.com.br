@@ -197,6 +197,34 @@ const pt = {
     erroRota: "Não foi possível calcular a rota agora. Use os botões abaixo.",
     km: (km: string) => `${km} km`,
   },
+  consultorio: {
+    aria: "Ilustração interativa do consultório: divã, poltrona, luminária, quadro e estante",
+    dica: "Toque nos objetos do consultório.",
+    luzLigar: "Acender a luz",
+    luzApagar: "Apagar a luz",
+    itens: {
+      diva: {
+        titulo: "O divã",
+        texto: "Na psicanálise, você fala livremente, no seu tempo. Deitado, fica mais fácil dizer o que, olhando nos olhos, ficaria guardado.",
+      },
+      poltrona: {
+        titulo: "A poltrona",
+        texto: "O analista se senta atrás e escuta, sem pressa e sem julgamento. Uma escuta que o Dr. André aprendeu no teatro e afinou na psicanálise.",
+      },
+      luminaria: {
+        titulo: "A luz",
+        texto: "Um consultório numa casa reservada, com luz baixa e sigilo. Toque de novo para acender ou apagar.",
+      },
+      quadro: {
+        titulo: "Do corpo ao desejo",
+        texto: "O traço do logotipo do Dr. André: uma linha só, que liga o corpo ao desejo.",
+      },
+      estante: {
+        titulo: "A ciência",
+        texto: "Ginecologista, mestre e doutor, professor da Faculdade de Medicina da UFG. A escuta se apoia na medicina.",
+      },
+    },
+  },
   rodape: {
     especialidade: "Ginecologista",
     atuacao: "Atuação em medicina sexual e psicanálise · Professor da Faculdade de Medicina da UFG",
@@ -400,6 +428,34 @@ const en: Textos = {
     bike: "by bike",
     erroRota: "The route could not be calculated right now. Use the buttons below.",
     km: (km: string) => `${km} km`,
+  },
+  consultorio: {
+    aria: "Interactive illustration of the office: couch, armchair, lamp, picture and bookshelf",
+    dica: "Tap the objects in the office.",
+    luzLigar: "Turn the light on",
+    luzApagar: "Turn the light off",
+    itens: {
+      diva: {
+        titulo: "The couch",
+        texto: "In psychoanalysis, you speak freely, at your own pace. Lying down makes it easier to say what would stay unsaid face to face.",
+      },
+      poltrona: {
+        titulo: "The armchair",
+        texto: "The analyst sits behind you and listens, unhurried and without judgment. A way of listening Dr. André learned in the theater and refined in psychoanalysis.",
+      },
+      luminaria: {
+        titulo: "The light",
+        texto: "An office in a private house, with soft light and confidentiality. Tap again to turn the light on or off.",
+      },
+      quadro: {
+        titulo: "From the body to desire",
+        texto: "The line from Dr. André's logo: a single stroke connecting the body to desire.",
+      },
+      estante: {
+        titulo: "The science",
+        texto: "Gynecologist, MSc and PhD, professor at the UFG School of Medicine. The listening rests on medicine.",
+      },
+    },
   },
   rodape: {
     especialidade: "Gynecologist",
