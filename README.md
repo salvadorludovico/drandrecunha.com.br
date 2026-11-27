@@ -16,6 +16,8 @@ npm run build    # gera dist/, que é o que vai para a hospedagem
 - Idioma automático pelo idioma do navegador, não pelo IP (não depende de serviço externo nem envia o IP do visitante a ninguém). Só a página em português redireciona, e só quem nunca escolheu: a escolha nas bandeiras fica salva no navegador.
 - Mapa (`src/components/Mapa.astro`): MapLibre com o estilo escuro do OpenFreeMap, sem chave, carregado só quando a seção se aproxima da tela. Com a permissão de localização, mostra o tempo de carro e de bicicleta pelos servidores de rota do OpenStreetMap (`routing.openstreetmap.de`, uso justo, sem contrato) e desenha o trajeto. A mais de 150 km, sugere a consulta online. Maps e Uber são links diretos.
 
+- Tema claro e escuro automáticos, pelo tema do aparelho (`prefers-color-scheme`), sem botão e sem JavaScript. As cores por papel (`--fundo`, `--superficie`, `--titulo`…) ficam em `src/styles/global.css`; use essas variáveis, não as cores fixas, em seção clara nova.
+
 ## Onde mexer
 
 - `src/data/consultorio.ts`: todos os dados e textos repetidos (contato, queixas, método, formação, sociedades, perguntas). Campo `null` é dado ainda não confirmado.

@@ -317,14 +317,14 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     align-items: center;
     gap: 2rem;
     padding: 0.6rem 0.6rem 0.6rem 1.75rem;
-    background: var(--branco);
+    background: var(--superficie);
     border-radius: var(--raio);
-    box-shadow: 0 10px 30px rgba(11, 15, 23, 0.18);
+    box-shadow: 0 10px 30px var(--sombra);
   }
   .barra__nome {
     font-family: var(--serif);
     font-size: 1.4rem;
-    color: var(--tinta);
+    color: var(--titulo);
     text-decoration: none;
     white-space: nowrap;
     margin-right: auto;
@@ -341,12 +341,12 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     font: 500 0.8125rem/1 var(--display);
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--tinta);
+    color: var(--titulo);
     text-decoration: none;
   }
   .barra__nav > a:hover,
   .barra__item > a:hover {
-    color: var(--marinho-2);
+    color: var(--acento-texto);
   }
   .barra__item {
     position: relative;
@@ -358,9 +358,9 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     translate: -50% 0.5rem;
     opacity: 0;
     visibility: hidden;
-    background: var(--branco);
+    background: var(--superficie);
     border-radius: var(--raio);
-    box-shadow: 0 18px 40px rgba(11, 15, 23, 0.18);
+    box-shadow: 0 18px 40px var(--sombra);
     padding: 1.25rem;
     transition:
       opacity 0.2s ease,
@@ -389,7 +389,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     display: grid;
     gap: 0.45rem;
     font: 500 0.9rem/1.2 var(--sans);
-    color: var(--tinta);
+    color: var(--titulo);
     text-decoration: none;
   }
   .mini-tema__quadro {
@@ -415,10 +415,10 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
   .barra__cartao-titulo {
     font-family: var(--serif);
     font-size: 1.2rem;
-    color: var(--tinta);
+    color: var(--titulo);
   }
   .barra__cartao-link {
-    color: var(--marinho-2);
+    color: var(--acento-texto);
     font-weight: 500;
   }
   .barra__agendar {
@@ -605,7 +605,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
 
   /* ---------- Credenciais: quatro posições, cada uma troca na sua vez ---------- */
   .pilha {
-    background: var(--branco);
+    background: var(--superficie);
     border-bottom: 1px solid var(--linha);
   }
   .pilha__linha {
@@ -655,7 +655,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     font-size: clamp(1.3rem, 2.2vw, 1.85rem);
     letter-spacing: 0.04em;
     line-height: 1.1;
-    color: var(--tinta);
+    color: var(--titulo);
   }
   .pilha__posicao span {
     font-size: 0.85rem;
@@ -718,7 +718,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     line-height: 1.05;
   }
   .abordagem__frase .destaque {
-    color: var(--marinho-2);
+    color: var(--acento-texto);
   }
   .fio {
     display: block;
@@ -766,7 +766,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
 
   /* ---------- Temas ---------- */
   .temas {
-    background: var(--papel-2);
+    background: var(--fundo-2);
   }
   .temas__grade {
     display: grid;
@@ -775,7 +775,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     margin-top: clamp(2.5rem, 6vw, 4rem);
   }
   .tema {
-    background: var(--branco);
+    background: var(--superficie);
     border-radius: var(--raio);
     padding: 1rem 1rem 1.6rem;
     transition:
@@ -784,7 +784,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
   }
   .tema:hover {
     transform: translateY(-4px);
-    box-shadow: 0 16px 36px rgba(11, 15, 23, 0.12);
+    box-shadow: 0 16px 36px var(--sombra);
   }
   .tema__quadro {
     display: grid;
@@ -827,10 +827,10 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     margin-top: 2.5rem;
     font-family: var(--serif);
     font-size: 1.35rem;
-    color: var(--tinta);
+    color: var(--titulo);
   }
   .temas__fecho a {
-    color: var(--marinho-2);
+    color: var(--acento-texto);
     white-space: nowrap;
   }
   @media (max-width: 60rem) {
@@ -939,7 +939,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
   .sobre__assinatura {
     font-family: var(--serif);
     font-size: 1.6rem;
-    color: var(--tinta);
+    color: var(--titulo);
   }
   .trajetoria {
     margin-top: 2rem;
@@ -951,7 +951,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     font: 500 0.875rem/1 var(--display);
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--tinta);
+    color: var(--titulo);
   }
   .trajetoria ol {
     padding-left: 1.2rem;
@@ -971,7 +971,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
 
   /* ---------- Perguntas ---------- */
   .perguntas {
-    background: var(--branco);
+    background: var(--superficie);
   }
   .perguntas__grade {
     display: grid;
@@ -996,7 +996,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     padding-block: 1.4rem;
     font-family: var(--serif);
     font-size: 1.4rem;
-    color: var(--tinta);
+    color: var(--titulo);
   }
   .perguntas__lista summary::-webkit-details-marker {
     display: none;

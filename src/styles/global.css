@@ -23,6 +23,35 @@
   --margem: clamp(1rem, 5vw, 3rem);
   --secao: clamp(5rem, 11vw, 9rem);
   --raio: 14px;
+
+  /* Cores por papel na página: mudam com o tema do aparelho (abaixo). */
+  color-scheme: light dark;
+  --fundo: var(--papel);
+  --fundo-2: var(--papel-2);
+  --superficie: var(--branco);
+  --titulo: var(--tinta);
+  --acento-texto: var(--marinho-2);
+  --botao-fundo: var(--tinta);
+  --botao-texto: var(--branco);
+  --sombra: rgba(11, 15, 23, 0.18);
+}
+
+/* Tema escuro automático, pelo tema do aparelho. As seções que já são escuras
+   (primeira tela, método, agendamento e mapa) ficam iguais; as claras escurecem. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #0f1218;
+    --fundo-2: #141923;
+    --superficie: #1a1f2a;
+    --titulo: #f1ede6;
+    --texto: #c8ccd4;
+    --texto-suave: #979ca8;
+    --linha: #2b313d;
+    --acento-texto: #a9c0e6;
+    --botao-fundo: var(--papel);
+    --botao-texto: var(--tinta);
+    --sombra: rgba(0, 0, 0, 0.5);
+  }
 }
 
 *,
@@ -39,7 +68,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--papel);
+  background: var(--fundo);
   color: var(--texto);
   font-family: var(--sans);
   font-size: 1.1875rem;
@@ -65,7 +94,7 @@ h2,
 h3 {
   font-family: var(--serif);
   font-weight: 400;
-  color: var(--tinta);
+  color: var(--titulo);
   line-height: 1.1;
   letter-spacing: -0.015em;
   text-wrap: balance;
@@ -161,19 +190,19 @@ img {
   background: var(--luz-forte);
 }
 .pilula--escura {
-  background: var(--tinta);
-  color: var(--branco);
+  background: var(--botao-fundo);
+  color: var(--botao-texto);
 }
 .pilula--escura:hover {
-  background: var(--marinho);
+  opacity: 0.88;
 }
 .pilula--contorno {
   border-color: currentColor;
 }
 .pilula--contorno:hover {
-  background: var(--tinta);
-  color: var(--branco);
-  border-color: var(--tinta);
+  background: var(--botao-fundo);
+  color: var(--botao-texto);
+  border-color: var(--botao-fundo);
 }
 
 .pendente {
