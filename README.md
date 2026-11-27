@@ -1,6 +1,6 @@
 # Site
 
-Página única em Astro, gerada como HTML estático, sem JavaScript no navegador: os movimentos (paralaxe, linha que se desenha, credenciais em pilha, selo que gira) são CSS e param quando o sistema pede movimento reduzido. Texto e direção visual vêm de `../02-estrategia/`; o site antigo não serviu de base.
+Página em Astro, gerada como HTML estático. O único JavaScript é o do mapa (carregado só perto dele) e o da escolha de idioma; os movimentos (paralaxe, linha que se desenha, credenciais em pilha, selo que gira) são CSS e param quando o sistema pede movimento reduzido. Texto e direção visual vêm de `../02-estrategia/`; o site antigo não serviu de base.
 
 ## Rodar
 
@@ -9,6 +9,12 @@ npm install
 npm run dev      # http://localhost:4321
 npm run build    # gera dist/, que é o que vai para a hospedagem
 ```
+
+## Idiomas e mapa
+
+- Duas páginas: `/` em português e `/en/` em inglês, com o mesmo componente (`src/components/Pagina.astro`). Todo texto visível está em `src/i18n/textos.ts`; mudou um texto, mude nas duas línguas.
+- Idioma automático pelo idioma do navegador, não pelo IP (não depende de serviço externo nem envia o IP do visitante a ninguém). Só a página em português redireciona, e só quem nunca escolheu: a escolha nas bandeiras fica salva no navegador.
+- Mapa (`src/components/Mapa.astro`): MapLibre com o estilo escuro do OpenFreeMap, sem chave, carregado só quando a seção se aproxima da tela. Com a permissão de localização, mostra o tempo de carro e de bicicleta pelos servidores de rota do OpenStreetMap (`routing.openstreetmap.de`, uso justo, sem contrato) e desenha o trajeto. A mais de 150 km, sugere a consulta online. Maps e Uber são links diretos.
 
 ## Onde mexer
 

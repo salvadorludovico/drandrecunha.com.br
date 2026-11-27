@@ -4,19 +4,24 @@ import "@fontsource-variable/newsreader";
 import "@fontsource-variable/jost";
 import "../styles/global.css";
 import { consultorio } from "../data/consultorio";
+import { textos, type Idioma } from "../i18n/textos";
 
-const titulo = "Dr. André Marquez Cunha · Medicina sexual e psicanálise em Goiânia";
-const descricao =
-  "Médico e psicanalista em Goiânia. Tratamento de disfunções sexuais, questões do desejo e dos relacionamentos, unindo medicina e psicanálise. Professor da Faculdade de Medicina da UFG.";
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const t = textos[idioma];
+const site = Astro.site?.toString().replace(/\/$/, "") ?? "";
 
 const { endereco } = consultorio;
 const dadosEstruturados = {
   "@context": "https://schema.org",
   "@type": "Physician",
   name: consultorio.nomeCompleto,
-  description: descricao,
-  url: Astro.site?.toString(),
+  description: t.descricao,
+  url: site + t.caminho,
   medicalSpecialty: ["Gynecologic", "Psychiatric"],
+  availableLanguage: ["pt-BR"],
   address: {
     "@type": "PostalAddress",
     streetAddress: endereco.linha1,
@@ -30,22 +35,45 @@ const dadosEstruturados = {
 ---
 
 <!doctype html>
-<html lang="pt-BR">
+<html lang={t.html}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{titulo}</title>
-    <meta name="description" content={descricao} />
+    <!--
+      Idioma automático, sem consultar IP: na página em português, quem nunca escolheu um idioma
+      e usa o navegador em outra língua vai para /en/. A escolha nas bandeiras fica salva e vale sempre.
+      A página em inglês nunca redireciona (um link compartilhado para /en/ abre em inglês).
+    -->
+    {
+      idioma === "pt" && (
+        <script is:inline>
+          (function () {
+            try {
+              var salvo = localStorage.getItem("idioma");
+              var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "pt").toLowerCase();
+              var querIngles = salvo ? salvo === "en" : nav.indexOf("pt") !== 0;
+              if (querIngles) location.replace("/en/" + location.hash);
+            } catch (e) {}
+          })();
+        </script>
+      )
+    }
+    <title>{t.titulo}</title>
+    <meta name="description" content={t.descricao} />
+    <link rel="canonical" href={site + t.caminho} />
+    <link rel="alternate" hreflang="pt-BR" href={site + "/"} />
+    <link rel="alternate" hreflang="en" href={site + "/en/"} />
+    <link rel="alternate" hreflang="x-default" href={site + "/"} />
     <meta name="theme-color" content="#0b0f17" />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="pt_BR" />
-    <meta property="og:title" content={titulo} />
-    <meta property="og:description" content={descricao} />
+    <meta property="og:locale" content={idioma === "pt" ? "pt_BR" : "en_US"} />
+    <meta property="og:title" content={t.titulo} />
+    <meta property="og:description" content={t.descricao} />
     <link rel="icon" href="/marca/selo.png" type="image/png" />
     <script type="application/ld+json" set:html={JSON.stringify(dadosEstruturados)} />
   </head>
   <body>
-    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <a class="pular" href="#conteudo">{t.pular}</a>
     <slot />
   </body>
 </html>

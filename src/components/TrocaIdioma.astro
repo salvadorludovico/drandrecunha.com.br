@@ -1,0 +1,71 @@
+---
+// Duas bandeiras; a do idioma atual fica marcada. A escolha fica salva no navegador
+// e vale sobre a detecção automática (ver o script em layouts/Base.astro).
+import Bandeira from "./Bandeira.astro";
+import type { Textos } from "../i18n/textos";
+interface Props {
+  t: Textos;
+  atual: "pt" | "en";
+}
+const { t, atual } = Astro.props;
+---
+
+<div class="idioma" role="group" aria-label={t.idioma.rotulo}>
+  <a href="/" hreflang="pt-BR" lang="pt-BR" data-idioma="pt" aria-current={atual === "pt" ? "true" : undefined} title={t.idioma.pt}>
+    <Bandeira pais="br" />
+    <span class="visualmente-oculto">{t.idioma.pt}</span>
+  </a>
+  <a href="/en/" hreflang="en" lang="en" data-idioma="en" aria-current={atual === "en" ? "true" : undefined} title={t.idioma.en}>
+    <Bandeira pais="us" />
+    <span class="visualmente-oculto">{t.idioma.en}</span>
+  </a>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>(".idioma a").forEach((a) => {
+    a.addEventListener("click", () => {
+      try {
+        localStorage.setItem("idioma", a.dataset.idioma ?? "pt");
+      } catch {
+        /* navegação privada: só não lembra a escolha */
+      }
+    });
+  });
+</script>
+
+<style>
+  .idioma {
+    display: flex;
+    gap: 0.35rem;
+  }
+  .idioma a {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 999px;
+    opacity: 0.45;
+    filter: grayscale(0.6);
+    transition:
+      opacity 0.2s ease,
+      filter 0.2s ease,
+      background-color 0.2s ease;
+  }
+  .idioma a:hover {
+    opacity: 1;
+    filter: none;
+  }
+  .idioma a[aria-current="true"] {
+    opacity: 1;
+    filter: none;
+    background: var(--papel);
+  }
+  .visualmente-oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>

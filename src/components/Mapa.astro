@@ -1,0 +1,360 @@
+---
+// Mapa do consultório (MapLibre + OpenFreeMap, sem chave), no mesmo espírito do mapa do go-drinking.
+// Carrega só quando a seção chega perto da tela. Se a pessoa permitir a localização, mostra o
+// tempo de carro e de bicicleta (servidores de rota do OpenStreetMap) e desenha o trajeto.
+import { consultorio } from "../data/consultorio";
+import type { Textos } from "../i18n/textos";
+interface Props {
+  t: Textos;
+}
+const { t } = Astro.props;
+const { lat, lng } = consultorio.endereco;
+const linkMaps = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+const uber = new URLSearchParams({
+  action: "setPickup",
+  pickup: "my_location",
+  "dropoff[latitude]": String(lat),
+  "dropoff[longitude]": String(lng),
+  "dropoff[nickname]": t.mapa.nome,
+});
+const linkUber = `https://m.uber.com/ul/?${uber}`;
+const mensagens = {
+  carregando: t.mapa.carregando,
+  semMapa: t.mapa.semMapa,
+  calculando: t.mapa.calculando,
+  negado: t.mapa.negado,
+  carro: t.mapa.carro,
+  bike: t.mapa.bike,
+  erroRota: t.mapa.erroRota,
+  longe: t.mapa.longe("{km}"),
+  decimal: t.html === "pt-BR" ? "," : ".",
+};
+---
+
+<div class="mapa" data-lat={lat} data-lng={lng} data-textos={JSON.stringify(mensagens)}>
+  <div class="mapa__tela" role="region" aria-label={t.mapa.aria}>
+    <p class="mapa__aviso" data-aviso>{t.mapa.carregando}</p>
+  </div>
+  <div class="mapa__cartao">
+    <img class="mapa__selo" src="/marca/selo.png" alt="" width="56" height="57" />
+    <div class="mapa__info">
+      <p class="mapa__nome">{t.mapa.nome}</p>
+      <p class="mapa__bairro">{t.mapa.bairro}</p>
+      <p class="mapa__tempo" data-tempo aria-live="polite"></p>
+    </div>
+    <button type="button" class="mapa__calcular" data-calcular>{t.mapa.calcular}</button>
+    <div class="mapa__botoes">
+      <a class="mapa__botao" href={linkMaps} target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11 22 2l-9 19-2-8-8-2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg>
+        Maps
+      </a>
+      <a class="mapa__botao" href={linkUber} target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 16h14M6 16l1.5-5.5A2 2 0 0 1 9.4 9h5.2a2 2 0 0 1 1.9 1.5L18 16M6 16v3M18 16v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        Uber
+      </a>
+    </div>
+    <p class="mapa__privacidade">{t.mapa.privacidade}</p>
+  </div>
+</div>
+
+<script>
+  type Ponto = { lat: number; lng: number };
+
+  const raiz = document.querySelector<HTMLElement>(".mapa");
+  if (raiz) prepararMapa(raiz);
+
+  function prepararMapa(raiz: HTMLElement) {
+    const destino: Ponto = { lat: Number(raiz.dataset.lat), lng: Number(raiz.dataset.lng) };
+    const txt = JSON.parse(raiz.dataset.textos ?? "{}");
+    const tela = raiz.querySelector<HTMLElement>(".mapa__tela")!;
+    const aviso = raiz.querySelector<HTMLElement>("[data-aviso]")!;
+    const tempo = raiz.querySelector<HTMLElement>("[data-tempo]")!;
+    const botao = raiz.querySelector<HTMLButtonElement>("[data-calcular]")!;
+    let mapa: any = null;
+    let maplibre: any = null;
+
+    // Carrega o mapa só quando a seção se aproxima da tela.
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        if (entradas.some((e) => e.isIntersecting)) {
+          observador.disconnect();
+          iniciar();
+        }
+      },
+      { rootMargin: "400px" },
+    );
+    observador.observe(raiz);
+
+    async function iniciar() {
+      if (!suportaWebGL()) {
+        aviso.textContent = txt.semMapa;
+        return;
+      }
+      try {
+        const [modulo] = await Promise.all([import("maplibre-gl"), import("maplibre-gl/dist/maplibre-gl.css")]);
+        maplibre = modulo.default ?? modulo;
+        mapa = new maplibre.Map({
+          container: tela,
+          style: "https://tiles.openfreemap.org/styles/dark",
+          center: [destino.lng, destino.lat],
+          zoom: 14.5,
+          cooperativeGestures: true,
+          attributionControl: { compact: true },
+        });
+        mapa.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
+        const pino = document.createElement("div");
+        pino.className = "mapa__pino";
+        new maplibre.Marker({ element: pino }).setLngLat([destino.lng, destino.lat]).addTo(mapa);
+        mapa.once("load", () => {
+          aviso.remove();
+          // atribuição recolhida no "i" (no celular ela abria por cima do mapa)
+          tela.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+        });
+        mapa.on("error", () => {
+          if (!mapa.loaded()) aviso.textContent = txt.semMapa;
+        });
+      } catch {
+        aviso.textContent = txt.semMapa;
+      }
+    }
+
+    botao.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        tempo.textContent = txt.negado;
+        return;
+      }
+      botao.disabled = true;
+      tempo.textContent = txt.calculando;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => calcular({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        () => {
+          tempo.textContent = txt.negado;
+          botao.disabled = false;
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+      );
+    });
+
+    async function calcular(origem: Ponto) {
+      const reta = distanciaKm(origem, destino);
+      if (reta > 150) {
+        tempo.textContent = txt.longe.replace("{km}", formatarNumero(Math.round(reta), 0));
+        botao.hidden = true;
+        return;
+      }
+      try {
+        const [carro, bike] = await Promise.all([rota("car", origem), rota("bike", origem).catch(() => null)]);
+        const partes = [`${minutos(carro.duration)} min ${txt.carro}`];
+        if (bike) partes.push(`${minutos(bike.duration)} min ${txt.bike}`);
+        partes.push(`${formatarNumero(carro.distance / 1000, 1)} km`);
+        tempo.textContent = partes.join(" · ");
+        botao.hidden = true;
+        desenharTrajeto(origem, carro.geometry);
+      } catch {
+        tempo.textContent = txt.erroRota;
+        botao.disabled = false;
+      }
+    }
+
+    async function rota(perfil: "car" | "bike", origem: Ponto) {
+      const url =
+        `https://routing.openstreetmap.de/routed-${perfil}/route/v1/driving/` +
+        `${origem.lng},${origem.lat};${destino.lng},${destino.lat}?overview=full&geometries=geojson`;
+      const controle = new AbortController();
+      const prazo = setTimeout(() => controle.abort(), 8000);
+      try {
+        const resposta = await fetch(url, { signal: controle.signal });
+        const dados = await resposta.json();
+        const r = dados?.code === "Ok" && dados.routes?.[0];
+        if (!r) throw new Error("sem rota");
+        return r as { duration: number; distance: number; geometry: { coordinates: [number, number][] } };
+      } finally {
+        clearTimeout(prazo);
+      }
+    }
+
+    function desenharTrajeto(origem: Ponto, geometria: { coordinates: [number, number][] }) {
+      if (!mapa || !maplibre) return;
+      const desenhar = () => {
+        const dados = { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: geometria.coordinates } };
+        if (mapa.getSource("trajeto")) mapa.getSource("trajeto").setData(dados);
+        else {
+          mapa.addSource("trajeto", { type: "geojson", data: dados });
+          mapa.addLayer({ id: "trajeto-brilho", type: "line", source: "trajeto", paint: { "line-color": "#e8a23a", "line-width": 12, "line-opacity": 0.25, "line-blur": 6 }, layout: { "line-cap": "round", "line-join": "round" } });
+          mapa.addLayer({ id: "trajeto", type: "line", source: "trajeto", paint: { "line-color": "#f2b552", "line-width": 4 }, layout: { "line-cap": "round", "line-join": "round" } });
+        }
+        const voce = document.createElement("div");
+        voce.className = "mapa__voce";
+        new maplibre.Marker({ element: voce }).setLngLat([origem.lng, origem.lat]).addTo(mapa);
+        const limites = geometria.coordinates.reduce(
+          (b: any, c: [number, number]) => b.extend(c),
+          new maplibre.LngLatBounds(geometria.coordinates[0], geometria.coordinates[0]),
+        );
+        // No computador o cartão fica sobre o mapa, à esquerda: o trajeto precisa caber ao lado dele.
+        const cartao = raiz.querySelector<HTMLElement>(".mapa__cartao");
+        const sobreposto = cartao && getComputedStyle(cartao).position === "absolute";
+        const esquerda = sobreposto ? cartao!.offsetWidth + 60 : 50;
+        mapa.fitBounds(limites, { padding: { top: 50, bottom: 50, left: esquerda, right: 70 }, maxZoom: 15, duration: 900 });
+      };
+      if (mapa.loaded()) desenhar();
+      else mapa.once("load", desenhar);
+    }
+
+    // +1 min para estacionar ou chegar à porta
+    const minutos = (segundos: number) => Math.max(1, Math.ceil(segundos / 60) + 1);
+
+    function formatarNumero(n: number, casas: number) {
+      return n.toFixed(casas).replace(".", txt.decimal);
+    }
+  }
+
+  function distanciaKm(a: Ponto, b: Ponto) {
+    const rad = Math.PI / 180;
+    const dLat = (b.lat - a.lat) * rad;
+    const dLng = (b.lng - a.lng) * rad;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
+  }
+
+  function suportaWebGL() {
+    try {
+      const c = document.createElement("canvas");
+      return !!(c.getContext("webgl2") || c.getContext("webgl"));
+    } catch {
+      return false;
+    }
+  }
+</script>
+
+<style>
+  .mapa {
+    position: relative;
+    margin-top: clamp(3rem, 7vw, 5rem);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(244, 240, 232, 0.12);
+    background: #12161f;
+  }
+  .mapa__tela {
+    height: clamp(24rem, 55vw, 34rem);
+  }
+  .mapa__aviso {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: rgba(244, 240, 232, 0.6);
+    font-size: 0.95rem;
+  }
+  .mapa :global(.mapa__pino) {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: #000 url("/marca/selo.png") center / 112% no-repeat;
+    border: 3px solid var(--luz);
+    box-shadow: 0 0 0 6px rgba(232, 162, 58, 0.25), 0 8px 20px rgba(0, 0, 0, 0.5);
+  }
+  .mapa :global(.mapa__voce) {
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: #3b82f6;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 8px rgba(59, 130, 246, 0.25);
+  }
+  .mapa__cartao {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    width: min(26rem, calc(100% - 2rem));
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.9rem 1rem;
+    align-items: center;
+    padding: 1.25rem;
+    border-radius: 18px;
+    background: rgba(18, 22, 31, 0.94);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(244, 240, 232, 0.1);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
+  .mapa__selo {
+    width: 3.5rem;
+    height: auto;
+    border-radius: 12px;
+    background: #000;
+  }
+  .mapa__nome {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    line-height: 1.2;
+    color: var(--branco);
+  }
+  .mapa__bairro {
+    font-size: 0.9rem;
+    color: rgba(244, 240, 232, 0.6);
+  }
+  .mapa__tempo:not(:empty) {
+    margin-top: 0.35rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--luz);
+  }
+  .mapa__calcular {
+    grid-column: 1 / -1;
+    min-height: 3rem;
+    border: 1px dashed rgba(232, 162, 58, 0.6);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--luz);
+    font: 500 0.95rem/1.2 var(--sans);
+    cursor: pointer;
+  }
+  .mapa__calcular:hover {
+    background: rgba(232, 162, 58, 0.08);
+  }
+  .mapa__calcular:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .mapa__botoes {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .mapa__botao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    border-radius: 12px;
+    background: rgba(244, 240, 232, 0.08);
+    color: var(--branco);
+    font: 500 1rem/1 var(--sans);
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+  .mapa__botao:hover {
+    background: rgba(244, 240, 232, 0.16);
+  }
+  .mapa__privacidade {
+    grid-column: 1 / -1;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: rgba(244, 240, 232, 0.45);
+  }
+  @media (max-width: 40rem) {
+    .mapa__cartao {
+      position: static;
+      width: auto;
+      border-radius: 0;
+      border: 0;
+      border-top: 1px solid rgba(244, 240, 232, 0.1);
+      box-shadow: none;
+    }
+    .mapa__tela {
+      height: 20rem;
+    }
+  }
+</style>
