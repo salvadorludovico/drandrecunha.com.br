@@ -1,0 +1,10 @@
+---
+// Marca visualmente um dado que ainda falta confirmar com o Dr. André.
+// Antes de publicar, nenhuma ocorrência deste componente pode sobrar na página.
+interface Props {
+  texto: string;
+}
+const { texto } = Astro.props;
+---
+
+<mark class="pendente" title="A confirmar com o Dr. André">{texto}</mark>

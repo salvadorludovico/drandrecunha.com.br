@@ -1,0 +1,51 @@
+---
+import "@fontsource-variable/inter";
+import "@fontsource-variable/newsreader";
+import "@fontsource-variable/jost";
+import "../styles/global.css";
+import { consultorio } from "../data/consultorio";
+
+const titulo = "Dr. André Marquez Cunha · Medicina sexual e psicanálise em Goiânia";
+const descricao =
+  "Médico e psicanalista em Goiânia. Tratamento de disfunções sexuais, questões do desejo e dos relacionamentos, unindo medicina e psicanálise. Professor da Faculdade de Medicina da UFG.";
+
+const { endereco } = consultorio;
+const dadosEstruturados = {
+  "@context": "https://schema.org",
+  "@type": "Physician",
+  name: consultorio.nomeCompleto,
+  description: descricao,
+  url: Astro.site?.toString(),
+  medicalSpecialty: ["Gynecologic", "Psychiatric"],
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: endereco.linha1,
+    addressLocality: "Goiânia",
+    addressRegion: "GO",
+    postalCode: endereco.cep,
+    addressCountry: "BR",
+  },
+  geo: { "@type": "GeoCoordinates", latitude: endereco.lat, longitude: endereco.lng },
+};
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    <meta name="theme-color" content="#0b0f17" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <link rel="icon" href="/marca/selo.png" type="image/png" />
+    <script type="application/ld+json" set:html={JSON.stringify(dadosEstruturados)} />
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <slot />
+  </body>
+</html>

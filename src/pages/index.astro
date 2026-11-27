@@ -1,0 +1,1177 @@
+---
+import Base from "../layouts/Base.astro";
+import Pendente from "../components/Pendente.astro";
+import Desenho from "../components/Desenho.astro";
+import {
+  consultorio,
+  linkAgendar,
+  metodo,
+  formacao,
+  perguntas,
+  temas,
+  credenciais,
+  fotos,
+} from "../data/consultorio";
+
+const externo = linkAgendar.startsWith("http")
+  ? { target: "_blank", rel: "noopener noreferrer" }
+  : {};
+const { endereco } = consultorio;
+---
+
+<Base>
+  <!-- Barra flutuante (referência: Peter Attia) -->
+  <header class="barra">
+    <a class="barra__nome" href="#inicio">Dr. André <span class="barra__meio">Marquez </span>Cunha</a>
+    <nav class="barra__nav" aria-label="Seções">
+      <div class="barra__item">
+        <a href="#temas">Temas</a>
+        <div class="barra__cartao barra__cartao--temas">
+          {
+            temas.map((t) => (
+              <a href="#temas" class="mini-tema">
+                <span class="mini-tema__quadro" style={`background:${t.cor}`}>
+                  <Desenho nome={t.desenho} />
+                </span>
+                <span>{t.titulo}</span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+      <a href="#abordagem">Abordagem</a>
+      <div class="barra__item">
+        <a href="#sobre">Sobre</a>
+        <div class="barra__cartao barra__cartao--sobre">
+          <p class="barra__cartao-titulo">Ginecologista, psicanalista e professor da UFG</p>
+          <p>
+            Ginecologia e obstetrícia, urologia e andrologia, sexualidade humana, terapia sexual e
+            psicanálise no Campo Freudiano.
+          </p>
+          <a class="barra__cartao-link" href={consultorio.lattes} target="_blank" rel="noopener noreferrer"
+            >Currículo Lattes ↗</a
+          >
+        </div>
+      </div>
+      <a href="#perguntas">Perguntas</a>
+    </nav>
+    <a class="pilula pilula--escura barra__agendar" href={linkAgendar} {...externo}>Agendar</a>
+  </header>
+
+  <main id="conteudo">
+    <!-- 1. Primeira tela: nome em três linhas (referência: Lanserhof), camadas que se movem ao rolar -->
+    <section id="inicio" class="hero">
+      <div class="hero__foto" aria-hidden={fotos.hero ? undefined : "true"}>
+        {
+          fotos.hero ? (
+            <img src={fotos.hero} alt="Dr. André Marquez Cunha em seu consultório" />
+          ) : (
+            <div class="hero__foto-vazia">
+              <Pendente texto="foto profissional" />
+            </div>
+          )
+        }
+      </div>
+      <div class="envoltorio hero__conteudo">
+        <p class="hero__credencial">Ginecologista · Psicanalista · Professor da UFG</p>
+        <h1 class="hero__nome" aria-label="André Marquez Cunha">
+          <span>André</span>
+          <span>Marquez</span>
+          <span>Cunha</span>
+        </h1>
+        <p class="hero__frase">
+          O que acontece na sua vida sexual raramente é só físico. <span class="destaque">Ou só emocional.</span>
+        </p>
+        <div class="hero__acoes">
+          <a class="pilula pilula--luz" href={linkAgendar} {...externo}>Agendar consulta</a>
+          <a class="hero__link" href="#abordagem">Conhecer a abordagem ↓</a>
+        </div>
+      </div>
+      <p class="hero__lugar">Goiânia e online · Hora marcada e sigilo</p>
+    </section>
+
+    <!-- 2. Credenciais em pilha: cada uma cai e toma o lugar da anterior -->
+    <section class="pilha" aria-label="Formação e sociedades científicas">
+      <div class="envoltorio pilha__linha">
+        <p class="pilha__rotulo">Formação e sociedades</p>
+        <div class="pilha__grade">
+          {
+            credenciais.map((posicao, s) => (
+              <ul class="pilha__posicao" style={`--s:${s}`}>
+                {posicao.map((c, j) => (
+                  <li style={`--j:${j}`}>
+                    <strong>{c.sigla}</strong>
+                    <span>{c.nome}</span>
+                  </li>
+                ))}
+              </ul>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Abordagem -->
+    <section id="abordagem" class="secao abordagem">
+      <div class="envoltorio">
+        <p class="rotulo">A abordagem</p>
+        <h2 class="abordagem__frase">
+          Um único médico para as duas metades do problema: <span class="destaque">o corpo e o desejo.</span>
+        </h2>
+        <svg class="fio" viewBox="0 0 1200 160" fill="none" aria-hidden="true">
+          <path
+            pathLength="1"
+            d="M0 110 C 160 110, 220 40, 330 40 C 440 40, 450 140, 380 140 C 310 140, 330 60, 470 55 C 610 50, 640 120, 760 120 C 860 120, 880 70, 840 62 C 800 54, 790 110, 900 112 C 1010 114, 1080 80, 1200 80"
+          ></path>
+        </svg>
+        <div class="abordagem__duas">
+          <div>
+            <h3>O ginecologista</h3>
+            <p>
+              Examina, investiga hormônios, revê medicamentos e trata o que é orgânico: dor,
+              disfunção, efeitos de doenças.
+            </p>
+          </div>
+          <div>
+            <h3>O psicanalista</h3>
+            <p>
+              Escuta o que o sintoma diz sobre a sua vida, os seus vínculos e o seu desejo. O
+              sintoma sexual raramente é o problema inteiro. Às vezes, é a porta de entrada.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Temas ilustrados (referência: Esther Perel) -->
+    <section id="temas" class="secao temas">
+      <div class="envoltorio">
+        <p class="rotulo">Explore os temas</p>
+        <h2 class="titulo">Talvez você tenha chegado aqui por um destes motivos</h2>
+        <div class="temas__grade">
+          {
+            temas.map((t) => (
+              <article class="tema">
+                <div class="tema__quadro" style={`background:${t.cor}`}>
+                  <Desenho nome={t.desenho} class="tema__desenho" />
+                </div>
+                <h3>{t.titulo}</h3>
+                <p>{t.texto}</p>
+              </article>
+            ))
+          }
+        </div>
+        <p class="temas__fecho">
+          São queixas mais comuns do que se fala, e quase sempre tratáveis.
+          <a href={linkAgendar} {...externo}>O primeiro passo é uma conversa →</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- 5. Método -->
+    <section class="secao metodo">
+      <div class="envoltorio metodo__grade">
+        <div class="metodo__titulo">
+          <p class="rotulo">Como é o tratamento</p>
+          <h2 class="titulo">Um método, não uma receita</h2>
+        </div>
+        <ol class="metodo__passos">
+          {
+            metodo.map((m, i) => (
+              <li>
+                <span class="metodo__numero">{String(i + 1).padStart(2, "0")}</span>
+                <div>
+                  <h3>{m.titulo}</h3>
+                  <p>{m.texto}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <!-- 6. Sobre (referência: bio da Esther Perel) -->
+    <section id="sobre" class="secao sobre">
+      <div class="envoltorio sobre__grade">
+        <div class="sobre__foto">
+          {
+            fotos.retrato ? (
+              <img src={fotos.retrato} alt="Dr. André Marquez Cunha" />
+            ) : (
+              <div class="sobre__foto-vazia">
+                <img src="/marca/selo.png" alt="" width="140" height="143" />
+                <Pendente texto="foto profissional" />
+              </div>
+            )
+          }
+        </div>
+        <div>
+          <p class="rotulo">Sobre</p>
+          <h2 class="sobre__titulo">
+            Ginecologista, psicanalista e professor da Faculdade de Medicina da Universidade Federal
+            de Goiás.
+          </h2>
+          <div class="sobre__carta">
+            <p>
+              Antes da medicina, estudei teatro por três anos. Ali aprendi algo que nenhum livro de
+              medicina ensina: escutar de verdade o que uma pessoa diz, e o que ela não consegue
+              dizer.
+            </p>
+            <p>
+              Depois vieram a urologia e a andrologia, a ginecologia e a obstetrícia, a medicina
+              fetal, o mestrado e o doutorado, a sexualidade humana, a terapia sexual e, por fim, a
+              psicanálise. Hoje meu trabalho é ajudar cada paciente a se alinhar ao próprio desejo.
+            </p>
+            <p class="sobre__assinatura">André Marquez Cunha</p>
+          </div>
+          <details class="trajetoria">
+            <summary>Ver a formação completa</summary>
+            <ol>
+              {
+                formacao.map((f) => (
+                  <li>
+                    {f.item} {f.pendente && <Pendente texto={f.pendente} />}
+                  </li>
+                ))
+              }
+            </ol>
+            <a class="pilula pilula--contorno" href={consultorio.lattes} target="_blank" rel="noopener noreferrer"
+              >Currículo Lattes ↗</a
+            >
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Perguntas -->
+    <section id="perguntas" class="secao perguntas">
+      <div class="envoltorio perguntas__grade">
+        <div>
+          <p class="rotulo">Antes de agendar</p>
+          <h2 class="titulo">Perguntas frequentes</h2>
+          <p class="perguntas__nota">
+            Dúvidas sobre o seu caso são respondidas em consulta, onde podem ser avaliadas com
+            cuidado.
+          </p>
+        </div>
+        <div class="perguntas__lista">
+          {
+            perguntas.map((q) => (
+              <details>
+                <summary>{q.p}</summary>
+                <p>
+                  {q.r} {q.pendente && <Pendente texto="confirmar" />}
+                </p>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Agendamento -->
+    <section id="agendar" class="secao agendar">
+      <img class="agendar__selo" src="/marca/selo.png" alt="" width="924" height="946" />
+      <div class="envoltorio agendar__grade">
+        <div>
+          <p class="rotulo">Agendamento</p>
+          <h2 class="agendar__titulo">O primeiro passo é uma conversa.</h2>
+          <p class="agendar__texto">
+            Agende pelo WhatsApp do consultório. Consulta presencial em Goiânia ou online, por vídeo,
+            sempre com hora marcada. Você recebe um lembrete na véspera.
+          </p>
+          <a class="pilula pilula--luz agendar__botao" href={linkAgendar} {...externo}
+            >Agendar pelo WhatsApp</a
+          >
+          <p class="agendar__oficial">
+            {
+              consultorio.whatsappExibicao ? (
+                <strong>{consultorio.whatsappExibicao}</strong>
+              ) : (
+                <Pendente texto="número do WhatsApp" />
+              )
+            }
+            <span>
+              Este é o único número oficial do consultório. Desconfie de mensagens de outros números
+              em nome do Dr. André.
+            </span>
+          </p>
+        </div>
+        <dl class="agendar__dados">
+          <div>
+            <dt>Endereço</dt>
+            <dd>
+              {endereco.linha1}, {endereco.linha2}, CEP {endereco.cep}. {endereco.referencia}.
+              <a href={endereco.mapa} target="_blank" rel="noopener noreferrer">Abrir no mapa ↗</a>
+            </dd>
+          </div>
+          <div>
+            <dt>Chegada</dt>
+            <dd>Estacionamento no local. Ao chegar, avise pelo WhatsApp e o portão será aberto.</dd>
+          </div>
+          <div>
+            <dt>Horários</dt>
+            <dd>Segunda a sexta, também à noite. <Pendente texto="confirmar" /></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="envoltorio rodape__grade">
+      <p class="rodape__nome">André<br />Marquez<br />Cunha</p>
+      <div class="rodape__dados">
+        <p>
+          Ginecologista · {consultorio.crm ?? <Pendente texto="CRM-GO" />} · {
+            consultorio.rqe ?? <Pendente texto="RQE" />
+          }
+        </p>
+        <p>Atuação em medicina sexual e psicanálise · Professor da Faculdade de Medicina da UFG</p>
+        <p>© {new Date().getFullYear()} · Goiânia (GO)</p>
+      </div>
+    </div>
+  </footer>
+</Base>
+
+<style>
+  /* ---------- Barra flutuante ---------- */
+  .barra {
+    position: fixed;
+    z-index: 100;
+    top: 1rem;
+    left: 50%;
+    translate: -50% 0;
+    width: min(74rem, calc(100% - 2rem));
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: 0.6rem 0.6rem 0.6rem 1.75rem;
+    background: var(--branco);
+    border-radius: var(--raio);
+    box-shadow: 0 10px 30px rgba(11, 15, 23, 0.18);
+  }
+  .barra__nome {
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    color: var(--tinta);
+    text-decoration: none;
+    white-space: nowrap;
+    margin-right: auto;
+  }
+  .barra__nav {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+  }
+  .barra__nav > a,
+  .barra__item > a {
+    display: block;
+    padding-block: 0.9rem;
+    font: 500 0.8125rem/1 var(--display);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--tinta);
+    text-decoration: none;
+  }
+  .barra__nav > a:hover,
+  .barra__item > a:hover {
+    color: var(--marinho-2);
+  }
+  .barra__item {
+    position: relative;
+  }
+  .barra__cartao {
+    position: absolute;
+    top: calc(100% + 0.6rem);
+    left: 50%;
+    translate: -50% 0.5rem;
+    opacity: 0;
+    visibility: hidden;
+    background: var(--branco);
+    border-radius: var(--raio);
+    box-shadow: 0 18px 40px rgba(11, 15, 23, 0.18);
+    padding: 1.25rem;
+    transition:
+      opacity 0.2s ease,
+      translate 0.2s ease,
+      visibility 0.2s;
+  }
+  .barra__cartao::before {
+    /* ponte invisível para o mouse não perder o cartão */
+    content: "";
+    position: absolute;
+    inset: -0.8rem 0 auto;
+    height: 0.8rem;
+  }
+  .barra__item:hover .barra__cartao,
+  .barra__item:focus-within .barra__cartao {
+    opacity: 1;
+    visibility: visible;
+    translate: -50% 0;
+  }
+  .barra__cartao--temas {
+    display: grid;
+    grid-template-columns: repeat(3, 8.5rem);
+    gap: 0.75rem;
+  }
+  .mini-tema {
+    display: grid;
+    gap: 0.45rem;
+    font: 500 0.9rem/1.2 var(--sans);
+    color: var(--tinta);
+    text-decoration: none;
+  }
+  .mini-tema__quadro {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    border-radius: 8px;
+    color: var(--papel);
+  }
+  .mini-tema__quadro :global(svg) {
+    width: 60%;
+  }
+  .mini-tema:hover span:last-child {
+    text-decoration: underline;
+  }
+  .barra__cartao--sobre {
+    width: 20rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .barra__cartao-titulo {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    color: var(--tinta);
+  }
+  .barra__cartao-link {
+    color: var(--marinho-2);
+    font-weight: 500;
+  }
+  .barra__agendar {
+    min-height: 2.75rem;
+    padding-inline: 1.4rem;
+  }
+  @media (max-width: 58rem) {
+    .barra__nav {
+      display: none;
+    }
+    .barra {
+      gap: 0.75rem;
+      padding-left: 1rem;
+    }
+    .barra__nome {
+      font-size: 1.1rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .barra__agendar {
+      flex: none;
+      padding-inline: 1rem;
+      letter-spacing: 0.1em;
+    }
+  }
+  @media (max-width: 26rem) {
+    .barra__meio {
+      display: none;
+    }
+  }
+
+  /* ---------- Primeira tela ---------- */
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: flex-end;
+    padding-block: 8rem 5rem;
+    background: var(--noite);
+    color: var(--papel);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .hero__foto {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(62%, 60rem);
+    z-index: -1;
+  }
+  .hero__foto img,
+  .hero__foto-vazia {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero__foto-vazia {
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(60% 55% at 62% 42%, rgba(232, 162, 58, 0.28), transparent 70%),
+      radial-gradient(80% 80% at 70% 60%, #1c3256 0%, transparent 75%);
+  }
+  .hero__foto::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--noite) 0%, rgba(11, 15, 23, 0.55) 35%, transparent 70%),
+      linear-gradient(0deg, var(--noite) 0%, transparent 35%);
+  }
+  .hero__conteudo {
+    position: relative;
+  }
+  .hero__credencial {
+    font: 500 0.875rem/1.4 var(--display);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(244, 240, 232, 0.7);
+    margin-bottom: 1.5rem;
+  }
+  .hero__nome {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: clamp(3.4rem, 12vw, 10.5rem);
+    line-height: 0.92;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--branco);
+  }
+  .hero__nome span {
+    display: block;
+  }
+  .hero__frase {
+    margin-top: 2.25rem;
+    max-width: 30rem;
+    font-family: var(--serif);
+    font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+    line-height: 1.3;
+    color: var(--papel);
+  }
+  .hero__frase .destaque {
+    color: var(--luz);
+  }
+  .hero__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+    margin-top: 2.25rem;
+  }
+  .hero__link {
+    font: 500 0.875rem/1 var(--display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--papel);
+    text-decoration: none;
+  }
+  .hero__link:hover {
+    color: var(--luz);
+  }
+  .hero__lugar {
+    position: absolute;
+    right: var(--margem);
+    bottom: 2rem;
+    font-size: 0.85rem;
+    color: rgba(244, 240, 232, 0.55);
+  }
+  @media (max-width: 52rem) {
+    .hero__foto {
+      width: 100%;
+      opacity: 0.55;
+    }
+    .hero__foto-vazia {
+      place-items: start end;
+      padding: 6.5rem 1rem 0;
+    }
+    .hero__lugar {
+      display: none;
+    }
+  }
+
+  /* Camadas que se movem ao rolar (navegadores com animação ligada à rolagem) */
+  @supports (animation-timeline: scroll()) {
+    @keyframes sobe {
+      to {
+        transform: translateY(-18vh);
+        opacity: 0.15;
+      }
+    }
+    @keyframes aproxima {
+      to {
+        transform: scale(1.12) translateY(6vh);
+      }
+    }
+    @keyframes sobe-devagar {
+      to {
+        transform: translateY(-8vh);
+      }
+    }
+    .hero__nome {
+      animation: sobe linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    .hero__frase,
+    .hero__acoes,
+    .hero__credencial {
+      animation: sobe-devagar linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    .hero__foto {
+      animation: aproxima linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+
+  /* ---------- Credenciais: quatro posições, cada uma troca na sua vez ---------- */
+  .pilha {
+    background: var(--branco);
+    border-bottom: 1px solid var(--linha);
+  }
+  .pilha__linha {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    padding-block: 1.75rem;
+  }
+  .pilha__rotulo {
+    font: 500 0.8125rem/1.3 var(--display);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+    flex: none;
+    max-width: 9rem;
+  }
+  .pilha__grade {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .pilha__posicao {
+    position: relative;
+    height: 6.75rem;
+    margin: 0;
+    padding: 0 0 0 1.25rem;
+    list-style: none;
+    overflow: hidden;
+    border-left: 1px solid var(--linha);
+  }
+  .pilha__posicao li {
+    position: absolute;
+    inset: 0 0 0 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    opacity: 0;
+    animation: troca 8s cubic-bezier(0.3, 0.9, 0.3, 1) infinite;
+    /* cada posição troca 1 s depois da anterior; os dois itens se alternam a cada 4 s */
+    animation-delay: calc(var(--s) * 1s + var(--j) * 4s - 8s);
+  }
+  .pilha__posicao strong {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+    color: var(--tinta);
+  }
+  .pilha__posicao span {
+    font-size: 0.85rem;
+    line-height: 1.3;
+    color: var(--texto-suave);
+  }
+  /* o item cai do alto, fica, e é empurrado para baixo quando o outro chega */
+  @keyframes troca {
+    0% {
+      transform: translateY(-110%);
+      opacity: 0;
+    }
+    5% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    50% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    55% {
+      transform: translateY(110%);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(110%);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pilha__posicao {
+      height: auto;
+      display: grid;
+      gap: 0.75rem;
+    }
+    .pilha__posicao li {
+      position: static;
+      opacity: 1;
+    }
+  }
+  @media (max-width: 60rem) {
+    .pilha__linha {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .pilha__rotulo {
+      max-width: none;
+    }
+    .pilha__grade {
+      width: 100%;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* ---------- Abordagem ---------- */
+  .abordagem__frase {
+    font-size: clamp(2.3rem, 5.5vw, 4.4rem);
+    max-width: 18ch;
+    line-height: 1.05;
+  }
+  .abordagem__frase .destaque {
+    color: var(--marinho-2);
+  }
+  .fio {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-block: clamp(2rem, 5vw, 3.5rem);
+    color: var(--luz);
+  }
+  .fio path {
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  @supports (animation-timeline: view()) {
+    @keyframes desenha {
+      from {
+        stroke-dashoffset: 1;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    .fio path {
+      animation: desenha linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 55%;
+    }
+  }
+  .abordagem__duas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 6vw, 5rem);
+  }
+  .abordagem__duas h3 {
+    font-size: 1.9rem;
+    margin-bottom: 0.75rem;
+  }
+  @media (max-width: 44rem) {
+    .abordagem__duas {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- Temas ---------- */
+  .temas {
+    background: var(--papel-2);
+  }
+  .temas__grade {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+  .tema {
+    background: var(--branco);
+    border-radius: var(--raio);
+    padding: 1rem 1rem 1.6rem;
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  .tema:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px rgba(11, 15, 23, 0.12);
+  }
+  .tema__quadro {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    border-radius: 10px;
+    color: var(--papel);
+    margin-bottom: 1.25rem;
+  }
+  .tema__quadro :global(.tema__desenho) {
+    width: 58%;
+  }
+  .tema__quadro :global(path) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .tema:hover .tema__quadro :global(path) {
+    animation: redesenha 1.1s ease-out;
+  }
+  @keyframes redesenha {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .tema h3 {
+    font-size: 1.6rem;
+    padding-inline: 0.5rem;
+    margin-bottom: 0.4rem;
+  }
+  .tema p {
+    font-size: 1rem;
+    line-height: 1.5;
+    padding-inline: 0.5rem;
+    color: var(--texto-suave);
+  }
+  .temas__fecho {
+    margin-top: 2.5rem;
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    color: var(--tinta);
+  }
+  .temas__fecho a {
+    color: var(--marinho-2);
+    white-space: nowrap;
+  }
+  @media (max-width: 60rem) {
+    .temas__grade {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 34rem) {
+    .temas__grade {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- Método ---------- */
+  .metodo {
+    background: var(--marinho);
+    color: rgba(244, 240, 232, 0.82);
+  }
+  .metodo h2,
+  .metodo h3 {
+    color: var(--papel);
+  }
+  .metodo .rotulo {
+    color: rgba(244, 240, 232, 0.6);
+  }
+  .metodo__grade {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .metodo__titulo {
+    position: sticky;
+    top: 7rem;
+  }
+  .metodo__passos {
+    list-style: none;
+    padding: 0;
+  }
+  .metodo__passos li {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: 1rem;
+    padding-block: 2rem;
+    border-top: 1px solid rgba(244, 240, 232, 0.18);
+  }
+  .metodo__numero {
+    font-family: var(--display);
+    font-size: 2.4rem;
+    line-height: 1;
+    color: var(--luz);
+  }
+  .metodo__passos h3 {
+    font-size: 1.75rem;
+    margin-bottom: 0.5rem;
+  }
+  @media (max-width: 52rem) {
+    .metodo__grade {
+      grid-template-columns: 1fr;
+    }
+    .metodo__titulo {
+      position: static;
+    }
+  }
+
+  /* ---------- Sobre ---------- */
+  .sobre__grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(2.5rem, 6vw, 5.5rem);
+    align-items: center;
+  }
+  .sobre__foto img,
+  .sobre__foto-vazia {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 18px;
+  }
+  .sobre__foto-vazia {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1.25rem;
+    background: var(--noite);
+  }
+  .sobre__foto-vazia img {
+    width: 9rem;
+    height: auto;
+    aspect-ratio: auto;
+    border-radius: 0;
+    mix-blend-mode: screen;
+  }
+  .sobre__titulo {
+    font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+  }
+  .sobre__carta {
+    margin-top: 1.75rem;
+    display: grid;
+    gap: 1rem;
+    max-width: 36rem;
+  }
+  .sobre__assinatura {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    color: var(--tinta);
+  }
+  .trajetoria {
+    margin-top: 2rem;
+    border-top: 1px solid var(--linha);
+  }
+  .trajetoria summary {
+    cursor: pointer;
+    padding-block: 1.1rem;
+    font: 500 0.875rem/1 var(--display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tinta);
+  }
+  .trajetoria ol {
+    padding-left: 1.2rem;
+    margin-bottom: 1.5rem;
+    font-size: 1.0625rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+  @media (max-width: 52rem) {
+    .sobre__grade {
+      grid-template-columns: 1fr;
+    }
+    .sobre__foto {
+      max-width: 24rem;
+    }
+  }
+
+  /* ---------- Perguntas ---------- */
+  .perguntas {
+    background: var(--branco);
+  }
+  .perguntas__grade {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 6vw, 5.5rem);
+    align-items: start;
+  }
+  .perguntas__nota {
+    margin-top: 1.5rem;
+    max-width: 22rem;
+    color: var(--texto-suave);
+  }
+  .perguntas__lista details {
+    border-bottom: 1px solid var(--linha);
+  }
+  .perguntas__lista summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 1.4rem;
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    color: var(--tinta);
+  }
+  .perguntas__lista summary::-webkit-details-marker {
+    display: none;
+  }
+  .perguntas__lista summary::after {
+    content: "+";
+    font: 300 1.8rem/1 var(--sans);
+    color: var(--texto-suave);
+  }
+  .perguntas__lista details[open] summary::after {
+    content: "−";
+  }
+  .perguntas__lista p {
+    padding-bottom: 1.5rem;
+    max-width: 36rem;
+  }
+  @media (max-width: 52rem) {
+    .perguntas__grade {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- Agendamento ---------- */
+  .agendar {
+    position: relative;
+    background: var(--noite);
+    color: rgba(244, 240, 232, 0.8);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .agendar .rotulo {
+    color: rgba(244, 240, 232, 0.55);
+  }
+  .agendar__selo {
+    position: absolute;
+    z-index: -1;
+    right: -14rem;
+    top: 50%;
+    width: min(38rem, 70vw);
+    height: auto;
+    translate: 0 -50%;
+    mix-blend-mode: screen;
+    opacity: 0.12;
+  }
+  @supports (animation-timeline: view()) {
+    @keyframes gira {
+      from {
+        rotate: -40deg;
+      }
+      to {
+        rotate: 40deg;
+      }
+    }
+    .agendar__selo {
+      animation: gira linear both;
+      animation-timeline: view();
+    }
+  }
+  .agendar__grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    gap: clamp(2.5rem, 6vw, 5.5rem);
+    align-items: end;
+  }
+  .agendar__titulo {
+    font-size: clamp(2.6rem, 6vw, 5rem);
+    color: var(--branco);
+    max-width: 14ch;
+  }
+  .agendar__texto {
+    margin-top: 1.5rem;
+    max-width: 32rem;
+  }
+  .agendar__botao {
+    margin-top: 2.25rem;
+    min-height: 3.75rem;
+    padding-inline: 2.25rem;
+  }
+  .agendar__oficial {
+    margin-top: 1.5rem;
+    display: grid;
+    gap: 0.4rem;
+    justify-items: start;
+    max-width: 30rem;
+    font-size: 0.95rem;
+    color: rgba(244, 240, 232, 0.6);
+  }
+  .agendar__oficial strong {
+    font-size: 1.3rem;
+    color: var(--branco);
+  }
+  .agendar__dados {
+    display: grid;
+    gap: 1.5rem;
+    margin: 0;
+  }
+  .agendar__dados > div {
+    border-top: 1px solid rgba(244, 240, 232, 0.18);
+    padding-top: 1rem;
+  }
+  .agendar__dados dt {
+    font: 500 0.75rem/1 var(--display);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(244, 240, 232, 0.5);
+    margin-bottom: 0.5rem;
+  }
+  .agendar__dados dd {
+    margin: 0;
+    color: var(--papel);
+    font-size: 1.0625rem;
+  }
+  .agendar__dados a {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--luz);
+    text-decoration: none;
+  }
+  @media (max-width: 52rem) {
+    .agendar__grade {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- Rodapé ---------- */
+  .rodape {
+    background: #000;
+    color: rgba(244, 240, 232, 0.55);
+    padding-block: 3rem;
+    font-size: 0.9rem;
+  }
+  .rodape__grade {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+  }
+  .rodape__nome {
+    font: 500 1.6rem/0.95 var(--display);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--branco);
+  }
+  .rodape__dados {
+    display: grid;
+    gap: 0.35rem;
+    text-align: right;
+  }
+  @media (max-width: 40rem) {
+    .rodape__dados {
+      text-align: left;
+    }
+  }
+</style>
