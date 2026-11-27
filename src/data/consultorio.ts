@@ -194,7 +194,8 @@ export const credenciais = [
 ];
 
 // Foto: null até chegar a foto real (ou a provisória aprovada pelo Dr. André).
+// Foto do site antigo (03-site-antigo-v0). Trocar pela sessão de fotos profissional quando houver.
 export const fotos = {
-  hero: null as string | null,
-  retrato: null as string | null,
+  hero: "/fotos/andre.jpg" as string | null,
+  retrato: "/fotos/andre.jpg" as string | null,
 };
