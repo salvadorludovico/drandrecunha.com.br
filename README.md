@@ -51,3 +51,5 @@ npm run build    # gera dist/, que é o que vai para a hospedagem
 | CNAME | www | `<usuario-ou-organizacao>.github.io` |
 
 Depois, em Settings → Pages do repositório: domínio `drandrecunha.com.br` e "Enforce HTTPS".
+
+Feito em 27/11/2026: registros criados no Registro.br (modo avançado da zona DNS), domínio configurado no GitHub Pages, certificado aprovado para `drandrecunha.com.br` e `www` (renovação automática) e HTTPS obrigatório ligado.
