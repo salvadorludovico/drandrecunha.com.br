@@ -11,7 +11,7 @@ export const consultorio = {
   whatsappExibicao: "(62) 99915-2300" as string | null,
   instagram: null as string | null, // "https://instagram.com/..."
   contatoEventos: null as string | null, // e-mail profissional no domínio
-  lattes: "http://lattes.cnpq.br/5403083415327334",
+  lattes: "https://busca-cv-lattes.cnpq.br/curriculo/8177107222998904",
   endereco: {
     linha1: "Praça J-43, Quadra 82, Lote 14",
     linha2: "Setor Jaó, Goiânia (GO)",
