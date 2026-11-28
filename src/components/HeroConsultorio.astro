@@ -16,7 +16,9 @@ const c = t.consultorio;
 <section id="inicio" class="hc">
   <div class="envoltorio hc__grade">
     <div class="hc__texto">
-      <p class="hc__credencial">{t.hero.credencial}</p>
+      <p class="hc__credencial">
+        {t.hero.credencial.split(" · ").map((parte, i, todas) => <span class="hc__credencial-item">{parte}{i < todas.length - 1 && " ·"}</span>)}
+      </p>
       <h1 class="hc__nome" aria-label="André Marquez Cunha">
         <span>André</span>
         <span>Marquez</span>
@@ -396,5 +398,13 @@ const c = t.consultorio;
     .hc__grade {
       grid-template-columns: 1fr;
     }
+  }
+  .hc__credencial {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.5em;
+  }
+  .hc__credencial-item {
+    white-space: nowrap;
   }
 </style>

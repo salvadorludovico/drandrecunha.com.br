@@ -106,18 +106,26 @@ const caminho = (id: string) => (id === "foto" ? `${prefixo}/` : `${prefixo}/tes
     outline-color: var(--luz);
     color: var(--luz);
   }
+  /* No celular: aba estreita no canto de baixo, para não cobrir o texto */
   @media (max-width: 40rem) {
     .versoes {
+      --raio-externo: 0.9rem;
       top: auto;
-      bottom: 6rem;
+      bottom: 1.25rem;
       translate: none;
-      width: 3.25rem;
-      gap: 0.6rem;
-      padding: 0.75rem 0;
+      width: 2.6rem;
+      gap: 0.5rem;
+      padding: 0.55rem 0;
+      border-radius: 1.1rem 0 0 1.1rem;
     }
     .versoes__item {
-      width: 2.2rem;
-      height: 2.2rem;
+      width: 1.85rem;
+      height: 1.85rem;
+      outline-offset: 2px;
+    }
+    .versoes__item svg {
+      width: 18px;
+      height: 18px;
     }
   }
 </style>
