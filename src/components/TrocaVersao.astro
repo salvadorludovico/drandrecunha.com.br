@@ -1,8 +1,9 @@
 ---
-// Aba lateral ("edge tab") presa à borda direita, com cantos internos côncavos, que abre um
-// painel para alternar entre as versões do site em teste. Some quando `mostrarSeletorVersoes`
-// (src/data/consultorio.ts) ficar false.
+// Aba lateral ("edge tab") presa à borda direita, com cantos internos côncavos. Cada ícone é uma
+// versão do site em teste; clicar leva direto a ela, sem painel nem dica. A versão atual fica
+// marcada com um anel. Some quando `mostrarSeletorVersoes` (src/data/consultorio.ts) ficar false.
 import type { Textos, Idioma } from "../i18n/textos";
+import { fotos } from "../data/consultorio";
 interface Props {
   t: Textos;
   idioma: Idioma;
@@ -13,64 +14,28 @@ const prefixo = idioma === "en" ? "/en" : "";
 const caminho = (id: string) => (id === "foto" ? `${prefixo}/` : `${prefixo}/teste/${id}/`);
 ---
 
-<div class="versoes" data-versoes>
-  <button
-    type="button"
-    class="versoes__aba"
-    aria-expanded="false"
-    aria-controls="versoes-painel"
-    aria-label={t.versoes.botao}
-    title={t.versoes.botao}
-    data-versoes-aba
-  >
-    <img src="/marca/selo.png" alt="" width="40" height="41" />
-    <span class="versoes__icone" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="20" height="20"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
-    </span>
-  </button>
-  <div class="versoes__painel" id="versoes-painel" role="dialog" aria-label={t.versoes.titulo} hidden data-versoes-painel>
-    <p class="versoes__titulo">{t.versoes.titulo}</p>
-    <ul>
-      {
-        t.versoes.itens.map((v, i) => (
-          <li>
-            <a href={caminho(v.id)} aria-current={v.id === atual ? "page" : undefined}>
-              <span class="versoes__numero">{i + 1}</span>
-              <span>
-                <strong>{v.nome}</strong>
-                <small>{v.descricao}</small>
-              </span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <p class="versoes__nota">{t.versoes.nota}</p>
-  </div>
-</div>
-
-<script>
-  const raiz = document.querySelector<HTMLElement>("[data-versoes]");
-  if (raiz) {
-    const aba = raiz.querySelector<HTMLButtonElement>("[data-versoes-aba]")!;
-    const painel = raiz.querySelector<HTMLElement>("[data-versoes-painel]")!;
-    const abrir = (sim: boolean) => {
-      painel.hidden = !sim;
-      aba.setAttribute("aria-expanded", String(sim));
-      raiz.classList.toggle("versoes--aberto", sim);
-    };
-    aba.addEventListener("click", () => abrir(painel.hidden));
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !painel.hidden) {
-        abrir(false);
-        aba.focus();
-      }
-    });
-    document.addEventListener("click", (e) => {
-      if (!painel.hidden && !raiz.contains(e.target as Node)) abrir(false);
-    });
+<nav class="versoes" aria-label={t.versoes.titulo}>
+  {
+    t.versoes.itens.map((v) => (
+      <a
+        class="versoes__item"
+        href={caminho(v.id)}
+        aria-label={`${v.nome}: ${v.descricao}`}
+        aria-current={v.id === atual ? "page" : undefined}
+      >
+        {v.id === "foto" ? (
+          <img src={fotos.hero ?? "/marca/selo.png"} alt="" width="44" height="44" />
+        ) : (
+          <svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true">
+            <path d="M6 34V22a5 5 0 0 1 9 0v6h24a4 4 0 0 1 4 4v2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M6 34h37M10 34v4M39 34v4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+            <ellipse cx="12" cy="20" rx="4.5" ry="2.6" fill="currentColor" transform="rotate(-35 12 20)" />
+          </svg>
+        )}
+      </a>
+    ))
   }
-</script>
+</nav>
 
 <style>
   .versoes {
@@ -81,24 +46,18 @@ const caminho = (id: string) => (id === "foto" ? `${prefixo}/` : `${prefixo}/tes
     right: 0;
     top: 50%;
     translate: 0 -50%;
-  }
-  .versoes__aba {
-    position: relative;
     display: grid;
     justify-items: center;
-    gap: 0.9rem;
+    gap: 0.85rem;
     width: 4rem;
-    padding: 1rem 0 1.1rem;
-    border: 0;
+    padding: 1rem 0;
     border-radius: 1.6rem 0 0 1.6rem;
     background: var(--cor-aba);
-    color: rgba(244, 240, 232, 0.75);
-    cursor: pointer;
     box-shadow: -6px 0 24px rgba(0, 0, 0, 0.25);
   }
   /* cantos côncavos acima e abaixo da aba, como uma gota saindo da borda */
-  .versoes__aba::before,
-  .versoes__aba::after {
+  .versoes::before,
+  .versoes::after {
     content: "";
     position: absolute;
     right: 0;
@@ -106,139 +65,59 @@ const caminho = (id: string) => (id === "foto" ? `${prefixo}/` : `${prefixo}/tes
     height: var(--raio-externo);
     pointer-events: none;
   }
-  .versoes__aba::before {
+  .versoes::before {
     bottom: 100%;
     background: radial-gradient(circle at 0 0, transparent calc(var(--raio-externo) - 0.5px), var(--cor-aba) var(--raio-externo));
   }
-  .versoes__aba::after {
+  .versoes::after {
     top: 100%;
     background: radial-gradient(circle at 0 100%, transparent calc(var(--raio-externo) - 0.5px), var(--cor-aba) var(--raio-externo));
   }
-  .versoes__aba img {
-    width: 2.6rem;
-    height: 2.6rem;
-    border-radius: 50%;
-    background: #000;
-    transition: transform 0.25s ease;
-  }
-  .versoes__aba:hover img,
-  .versoes--aberto .versoes__aba img {
-    transform: scale(1.08);
-  }
-  .versoes__icone {
+  .versoes__item {
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: 2.75rem;
+    height: 2.75rem;
     border-radius: 50%;
-    transition: background-color 0.2s ease, color 0.2s ease;
-  }
-  .versoes__aba:hover .versoes__icone,
-  .versoes--aberto .versoes__icone {
-    background: rgba(244, 240, 232, 0.12);
-    color: var(--luz);
-  }
-
-  .versoes__painel {
-    position: absolute;
-    right: calc(100% + 0.75rem);
-    top: 50%;
-    translate: 0 -50%;
-    width: 18rem;
-    padding: 1.1rem;
-    border-radius: 18px;
-    background: var(--cor-aba);
-    color: var(--papel);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    border: 1px solid rgba(244, 240, 232, 0.1);
-  }
-  .versoes__painel[hidden] {
-    display: none;
-  }
-  .versoes__titulo {
-    font: 500 0.75rem/1 var(--display);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: rgba(244, 240, 232, 0.55);
-    margin-bottom: 0.75rem;
-  }
-  .versoes__painel ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0.4rem;
-  }
-  .versoes__painel a {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    padding: 0.7rem 0.75rem;
-    border-radius: 12px;
-    color: inherit;
-    text-decoration: none;
-    border: 1px solid transparent;
-    transition: background-color 0.2s ease;
-  }
-  .versoes__painel a:hover {
+    overflow: hidden;
     background: rgba(244, 240, 232, 0.08);
+    color: rgba(244, 240, 232, 0.75);
+    opacity: 0.6;
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease,
+      outline-color 0.2s ease;
   }
-  .versoes__painel a[aria-current="page"] {
-    border-color: rgba(232, 162, 58, 0.55);
-    background: rgba(232, 162, 58, 0.08);
+  .versoes__item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 15%;
   }
-  .versoes__numero {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 1.9rem;
-    height: 1.9rem;
-    border-radius: 50%;
-    background: rgba(244, 240, 232, 0.1);
-    font: 600 0.85rem/1 var(--display);
+  .versoes__item:hover,
+  .versoes__item:focus-visible {
+    opacity: 1;
+    transform: scale(1.06);
   }
-  [aria-current="page"] .versoes__numero {
-    background: var(--luz);
-    color: var(--tinta);
-  }
-  .versoes__painel strong {
-    display: block;
-    font-weight: 500;
-    font-size: 0.95rem;
-    color: var(--branco);
-  }
-  .versoes__painel small {
-    display: block;
-    font-size: 0.8rem;
-    line-height: 1.35;
-    color: rgba(244, 240, 232, 0.6);
-  }
-  .versoes__nota {
-    margin-top: 0.75rem;
-    font-size: 0.72rem;
-    line-height: 1.4;
-    color: rgba(244, 240, 232, 0.4);
+  .versoes__item[aria-current="page"] {
+    opacity: 1;
+    outline-color: var(--luz);
+    color: var(--luz);
   }
   @media (max-width: 40rem) {
     .versoes {
       top: auto;
       bottom: 6rem;
       translate: none;
-    }
-    .versoes__aba {
       width: 3.25rem;
       gap: 0.6rem;
-      padding: 0.75rem 0 0.8rem;
+      padding: 0.75rem 0;
     }
-    .versoes__aba img {
-      width: 2.1rem;
-      height: 2.1rem;
-    }
-    .versoes__painel {
-      top: auto;
-      bottom: 0;
-      translate: none;
-      width: min(18rem, calc(100vw - 5rem));
+    .versoes__item {
+      width: 2.2rem;
+      height: 2.2rem;
     }
   }
 </style>

@@ -25,7 +25,7 @@ npm run build    # gera dist/, que é o que vai para a hospedagem
 - `src/styles/global.css`: paleta, tipografia e botões.
 - `src/components/Desenho.astro`: ilustrações de linha única dos temas, provisórias, no traço do logotipo atual (`public/marca/selo.png`). Um ilustrador deve redesenhá-las.
 - Fotos reais em `public/fotos/` (recortadas das originais em `../01-briefing/imagens/fotos-reais/`), apontadas em `fotos` em `src/data/consultorio.ts`: `andre-jaleco-oculos.jpg` na primeira tela, `andre-jaleco-estudio.jpg` e `andre-congresso.jpg` na seção Sobre.
-- Versões em teste: a aba lateral à direita (`src/components/TrocaVersao.astro`) alterna entre `/` (foto) e `/teste/consultorio/`. Para tirá-la quando uma versão for escolhida: `mostrarSeletorVersoes = false` em `src/data/consultorio.ts`.
+- Versões em teste: a aba lateral à direita (`src/components/TrocaVersao.astro`) tem um ícone por versão (a foto para `/`, o divã para `/teste/consultorio/`); clicar leva direto à versão, e a atual fica com anel laranja. Versão nova: item em `versoes.itens` (`src/i18n/textos.ts`) e ícone no componente. Para tirá-la quando uma versão for escolhida: `mostrarSeletorVersoes = false` em `src/data/consultorio.ts`.
 - Direção visual (versão 3): `../02-estrategia/4-direcao-visual.md`.
 
 ## Antes de publicar
