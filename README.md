@@ -24,7 +24,8 @@ npm run build    # gera dist/, que é o que vai para a hospedagem
 - `src/pages/index.astro`: as seções e o estilo de cada uma.
 - `src/styles/global.css`: paleta, tipografia e botões.
 - `src/components/Desenho.astro`: ilustrações de linha única dos temas, provisórias, no traço do logotipo atual (`public/marca/selo.png`). Um ilustrador deve redesenhá-las.
-- Fotos: `fotos` em `src/data/consultorio.ts`. Enquanto for `null`, a página mostra o espaço marcado como pendente.
+- Fotos reais em `public/fotos/` (recortadas das originais em `../01-briefing/imagens/fotos-reais/`), apontadas em `fotos` em `src/data/consultorio.ts`: `andre-jaleco-oculos.jpg` na primeira tela, `andre-jaleco-estudio.jpg` e `andre-congresso.jpg` na seção Sobre.
+- Versões em teste: a aba lateral à direita (`src/components/TrocaVersao.astro`) alterna entre `/` (foto) e `/teste/consultorio/`. Para tirá-la quando uma versão for escolhida: `mostrarSeletorVersoes = false` em `src/data/consultorio.ts`.
 - Direção visual (versão 3): `../02-estrategia/4-direcao-visual.md`.
 
 ## Antes de publicar

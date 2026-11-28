@@ -39,8 +39,12 @@ export const temasVisual = [
   { desenho: "corpo", cor: "#a0463c" },
 ];
 
-// Foto do site antigo (03-site-antigo-v0). Trocar pela sessão de fotos profissional quando houver.
+// Aba lateral para alternar entre as versões em teste. false = some do site.
+export const mostrarSeletorVersoes = true;
+
+// Fotos reais enviadas em 28/11/2026 (originais em 01-briefing/imagens/fotos-reais/).
 export const fotos = {
-  hero: "/fotos/andre.jpg" as string | null,
-  retrato: "/fotos/andre.jpg" as string | null,
+  hero: "/fotos/andre-jaleco-oculos.jpg" as string | null,
+  retrato: "/fotos/andre-jaleco-estudio.jpg" as string | null,
+  evento: "/fotos/andre-congresso.jpg" as string | null,
 };

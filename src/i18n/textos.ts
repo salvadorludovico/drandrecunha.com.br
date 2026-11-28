@@ -104,7 +104,9 @@ const pt = {
   },
   sobre: {
     rotulo: "Sobre",
-    fotoAlt: "Dr. André Marquez Cunha",
+    fotoAlt: "Dr. André Marquez Cunha de jaleco, em retrato de estúdio",
+    eventoAlt: "Dr. André Marquez Cunha de terno, com crachá, em um congresso científico",
+    eventoLegenda: "Em congresso científico",
     titulo: "Ginecologista, psicanalista e professor da Faculdade de Medicina da Universidade Federal de Goiás.",
     carta: [
       "Antes da medicina, estudei teatro por três anos. Ali aprendi algo que nenhum livro de medicina ensina: escutar de verdade o que uma pessoa diz, e o que ela não consegue dizer.",
@@ -225,6 +227,15 @@ const pt = {
       },
     },
   },
+  versoes: {
+    botao: "Versões do site",
+    titulo: "Versões do site",
+    nota: "Para comparar. Some quando uma versão for escolhida.",
+    itens: [
+      { id: "foto", nome: "Foto", descricao: "Primeira tela com a foto do Dr. André" },
+      { id: "consultorio", nome: "Consultório", descricao: "Primeira tela com o consultório interativo" },
+    ],
+  },
   rodape: {
     especialidade: "Ginecologista",
     atuacao: "Atuação em medicina sexual e psicanálise · Professor da Faculdade de Medicina da UFG",
@@ -336,7 +347,9 @@ const en: Textos = {
   },
   sobre: {
     rotulo: "About",
-    fotoAlt: "Dr. André Marquez Cunha",
+    fotoAlt: "Dr. André Marquez Cunha in a white coat, studio portrait",
+    eventoAlt: "Dr. André Marquez Cunha in a suit, wearing a badge, at a scientific conference",
+    eventoLegenda: "At a scientific conference",
     titulo: "Gynecologist, psychoanalyst and professor at the Federal University of Goiás School of Medicine.",
     carta: [
       "Before medicine, I studied acting for three years. There I learned something no medical textbook teaches: to truly listen to what a person says, and to what they cannot say.",
@@ -456,6 +469,15 @@ const en: Textos = {
         texto: "Gynecologist, MSc and PhD, professor at the UFG School of Medicine. The listening rests on medicine.",
       },
     },
+  },
+  versoes: {
+    botao: "Site versions",
+    titulo: "Site versions",
+    nota: "For comparison. Goes away once a version is chosen.",
+    itens: [
+      { id: "foto", nome: "Photo", descricao: "First screen with Dr. André's photo" },
+      { id: "consultorio", nome: "Office", descricao: "First screen with the interactive office" },
+    ],
   },
   rodape: {
     especialidade: "Gynecologist",
