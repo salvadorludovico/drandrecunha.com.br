@@ -44,7 +44,7 @@ export const mostrarSeletorVersoes = true;
 
 // Fotos reais enviadas em 28/11/2026 (originais em 01-briefing/imagens/fotos-reais/).
 export const fotos = {
-  hero: "/fotos/andre-jaleco-oculos.jpg" as string | null,
+  hero: "/fotos/andre-recorte.webp" as string | null,
   retrato: "/fotos/andre-jaleco-estudio.jpg" as string | null,
   evento: "/fotos/andre-congresso.jpg" as string | null,
 };
