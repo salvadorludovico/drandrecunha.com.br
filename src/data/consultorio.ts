@@ -45,6 +45,9 @@ export const mostrarSeletorVersoes = true;
 // Fotos reais enviadas em 28/11/2026 (originais em 01-briefing/imagens/fotos-reais/).
 export const fotos = {
   hero: "/fotos/andre-recorte.webp" as string | null,
+  // mesma foto de terno (congresso), recortada e alinhada pelos olhos com a de jaleco: a primeira
+  // tela troca uma pela outra ao rolar, como se só a roupa mudasse
+  heroTerno: "/fotos/andre-recorte-terno.webp" as string | null,
   retrato: "/fotos/andre-jaleco-estudio.jpg" as string | null,
   evento: "/fotos/andre-congresso.jpg" as string | null,
 };

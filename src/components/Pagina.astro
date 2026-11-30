@@ -96,7 +96,10 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
       <div class="hero__foto" aria-hidden={fotos.hero ? undefined : "true"}>
         {
           fotos.hero ? (
-            <img src={fotos.hero} alt={t.hero.fotoAlt} />
+            <>
+              <img src={fotos.hero} alt={t.hero.fotoAlt} />
+              {fotos.heroTerno && <img class="hero__foto-terno" src={fotos.heroTerno} alt="" aria-hidden="true" decoding="async" fetchpriority="low" />}
+            </>
           ) : (
             <div class="hero__foto-vazia">
               <Pendente texto={t.pendente.foto} />
@@ -541,7 +544,6 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     padding-block: 8rem 5rem;
     /* luz quente atrás do retrato, como um estúdio (referência: Peter Attia) */
     background:
-      radial-gradient(ellipse 32% 55% at 82% 46%, rgba(232, 162, 58, 0.14), transparent 72%),
       radial-gradient(ellipse 60% 70% at 78% 60%, #16233a 0%, transparent 70%),
       var(--noite);
     color: var(--papel);
@@ -559,17 +561,33 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     z-index: -1;
     transform-origin: 50% 100%;
   }
+  /* luz quente atrás do retrato, que acompanha a foto quando ela muda de lado */
+  .hero__foto::before {
+    content: "";
+    position: absolute;
+    inset: -5% -45% 0;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgba(232, 162, 58, 0.15), transparent);
+  }
   .hero__foto img {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
     object-position: 100% 100%;
     /* só a borda esquerda (braço cortado na foto original) e um fio da base se apagam */
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18%), linear-gradient(to top, transparent 0, #000 5%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18%, #000 93%, transparent 100%), linear-gradient(to top, transparent 0, #000 5%);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to right, transparent 0, #000 18%), linear-gradient(to top, transparent 0, #000 5%);
+    mask-image: linear-gradient(to right, transparent 0, #000 18%, #000 93%, transparent 100%), linear-gradient(to top, transparent 0, #000 5%);
     mask-composite: intersect;
+  }
+  /* a foto de terno foi tirada de mais perto: o paletó chega à borda, então as bordas somem mais */
+  .hero__foto-terno {
+    opacity: 0;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18%, #000 78%, transparent 100%), linear-gradient(to top, transparent 0, #000 14%) !important;
+    mask-image: linear-gradient(to right, transparent 0, #000 18%, #000 78%, transparent 100%), linear-gradient(to top, transparent 0, #000 14%) !important;
   }
   .hero__foto-vazia {
     display: grid;
@@ -592,6 +610,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     margin-bottom: 1.5rem;
   }
   .hero__nome {
+    width: fit-content;
     margin: 0;
     font-family: var(--display);
     font-weight: 500;
@@ -696,38 +715,29 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
   }
 
   /* Camadas que se movem ao rolar (navegadores com animação ligada à rolagem) */
-  /* Rolagem da primeira tela (referência: ornaguralnik.com): a tela fica presa enquanto as
-     três linhas do nome deslizam para os lados em velocidades diferentes e se separam, o retrato
-     sai pela direita e o texto menor se apaga. Depois a página segue normal. */
+  /* Rolagem da primeira tela: a tela fica presa enquanto o retrato atravessa para a esquerda e o
+     nome vai para a direita; no meio do caminho o jaleco vira o terno (mesma foto, alinhada pelos
+     olhos), e o texto menor se apaga. Depois a página segue normal. No celular, só a troca de roupa. */
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
-      /* presa só onde a primeira tela cabe inteira na altura da janela (no celular ela é mais alta) */
-      @media (min-width: 52.01rem) {
-        .hero-palco {
-          height: 155svh;
-        }
-        .hero {
-          position: sticky;
-          top: 0;
-          height: 100svh;
+      @keyframes troca-lado {
+        to {
+          translate: calc(-100vw + 100% + 1rem) 0;
         }
       }
-      @keyframes desliza-1 {
+      @keyframes vai-direita {
         to {
-          translate: -18vw 0;
-          opacity: 0.2;
+          translate: calc(100vw - 100% - 2 * clamp(1.25rem, 6vw, 7rem) - 1rem) 0;
         }
       }
-      @keyframes desliza-2 {
+      @keyframes veste {
         to {
-          translate: 26vw 0;
-          opacity: 0.2;
+          opacity: 1;
         }
       }
-      @keyframes desliza-3 {
+      @keyframes despe {
         to {
-          translate: -42vw 0;
-          opacity: 0.2;
+          opacity: 0;
         }
       }
       @keyframes apaga {
@@ -736,59 +746,62 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
           opacity: 0;
         }
       }
-      @keyframes sai-direita {
-        to {
-          translate: 24vw 0;
-          scale: 1.06;
-          opacity: 0.35;
-        }
-      }
-      .hero__nome span,
+      .hero__nome,
       .hero__credencial,
       .hero__frase,
       .hero__acoes,
       .hero__lugar,
-      .hero__foto {
-        animation-timing-function: linear;
+      .hero__foto,
+      .hero__foto-terno {
+        animation-timing-function: ease-in-out;
         animation-fill-mode: both;
         animation-timeline: scroll(root);
       }
-      .hero__nome span {
-        animation-range: 0 60svh;
+      .hero__foto-terno {
+        animation-name: veste;
+        animation-timing-function: linear;
+        animation-range: 18svh 48svh;
       }
-      .hero__nome span:nth-child(1) {
-        animation-name: desliza-1;
+      /* o jaleco some logo depois, para o bordado não aparecer por baixo do paletó */
+      .hero__foto img:first-child {
+        animation: despe linear both;
+        animation-timeline: scroll(root);
+        animation-range: 32svh 56svh;
       }
-      .hero__nome span:nth-child(2) {
-        animation-name: desliza-2;
-      }
-      .hero__nome span:nth-child(3) {
-        animation-name: desliza-3;
-      }
-      .hero__credencial,
-      .hero__frase,
-      .hero__acoes,
-      .hero__lugar {
-        animation-name: apaga;
-        animation-range: 0 28svh;
-      }
-      .hero__foto {
-        animation-name: sai-direita;
-        animation-range: 0 60svh;
-      }
-      /* No celular a primeira tela é mais alta que a janela: a frase e o botão ficam abaixo da
-         dobra, então não se apagam, e o nome só começa a deslizar depois de lido. */
-      @media (max-width: 52rem) {
-        .hero__credencial,
-        .hero__frase,
-        .hero__acoes {
-          animation: none;
+      /* presa só onde a primeira tela cabe inteira na altura da janela (no celular ela é mais alta) */
+      @media (min-width: 52.01rem) {
+        .hero-palco {
+          height: 165svh;
         }
-        .hero__nome span {
-          animation-range: 35svh 110svh;
+        .hero {
+          position: sticky;
+          top: 0;
+          height: 100svh;
         }
         .hero__foto {
-          animation-range: 10svh 80svh;
+          animation-name: troca-lado;
+          animation-range: 0 62svh;
+        }
+        .hero__nome {
+          animation-name: vai-direita;
+          animation-range: 0 62svh;
+        }
+        .hero__credencial,
+        .hero__frase,
+        .hero__acoes,
+        .hero__lugar {
+          animation-name: apaga;
+          animation-timing-function: linear;
+          animation-range: 0 22svh;
+        }
+      }
+      /* no celular a foto está em cima: a roupa troca enquanto ela sobe */
+      @media (max-width: 52rem) {
+        .hero__foto-terno {
+          animation-range: 8svh 36svh;
+        }
+        .hero__foto img:first-child {
+          animation-range: 22svh 44svh;
         }
       }
     }
