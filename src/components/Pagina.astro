@@ -66,6 +66,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
       hero === "consultorio" ? (
         <HeroConsultorio t={t} agendar={agendar} externo={externo} />
       ) : (
+    <div class="hero-palco">
     <section id="inicio" class="hero">
       <div class="hero__foto" aria-hidden={fotos.hero ? undefined : "true"}>
         {
@@ -97,6 +98,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
       </div>
       <p class="hero__lugar">{t.hero.lugar}</p>
     </section>
+    </div>
       )
     }
 
@@ -648,39 +650,101 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
   }
 
   /* Camadas que se movem ao rolar (navegadores com animação ligada à rolagem) */
+  /* Rolagem da primeira tela (referência: ornaguralnik.com): a tela fica presa enquanto as
+     três linhas do nome deslizam para os lados em velocidades diferentes e se separam, o retrato
+     sai pela direita e o texto menor se apaga. Depois a página segue normal. */
   @supports (animation-timeline: scroll()) {
-    @keyframes sobe {
-      to {
-        transform: translateY(-18vh);
-        opacity: 0.15;
+    @media (prefers-reduced-motion: no-preference) {
+      /* presa só onde a primeira tela cabe inteira na altura da janela (no celular ela é mais alta) */
+      @media (min-width: 52.01rem) {
+        .hero-palco {
+          height: 155svh;
+        }
+        .hero {
+          position: sticky;
+          top: 0;
+          height: 100svh;
+        }
       }
-    }
-    @keyframes aproxima {
-      to {
-        transform: scale(1.12) translateY(6vh);
+      @keyframes desliza-1 {
+        to {
+          translate: -18vw 0;
+          opacity: 0.2;
+        }
       }
-    }
-    @keyframes sobe-devagar {
-      to {
-        transform: translateY(-8vh);
+      @keyframes desliza-2 {
+        to {
+          translate: 26vw 0;
+          opacity: 0.2;
+        }
       }
-    }
-    .hero__nome {
-      animation: sobe linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
-    }
-    .hero__frase,
-    .hero__acoes,
-    .hero__credencial {
-      animation: sobe-devagar linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
-    }
-    .hero__foto {
-      animation: aproxima linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
+      @keyframes desliza-3 {
+        to {
+          translate: -42vw 0;
+          opacity: 0.2;
+        }
+      }
+      @keyframes apaga {
+        to {
+          translate: 0 -6vh;
+          opacity: 0;
+        }
+      }
+      @keyframes sai-direita {
+        to {
+          translate: 24vw 0;
+          scale: 1.06;
+          opacity: 0.35;
+        }
+      }
+      .hero__nome span,
+      .hero__credencial,
+      .hero__frase,
+      .hero__acoes,
+      .hero__lugar,
+      .hero__foto {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+      }
+      .hero__nome span {
+        animation-range: 0 60svh;
+      }
+      .hero__nome span:nth-child(1) {
+        animation-name: desliza-1;
+      }
+      .hero__nome span:nth-child(2) {
+        animation-name: desliza-2;
+      }
+      .hero__nome span:nth-child(3) {
+        animation-name: desliza-3;
+      }
+      .hero__credencial,
+      .hero__frase,
+      .hero__acoes,
+      .hero__lugar {
+        animation-name: apaga;
+        animation-range: 0 28svh;
+      }
+      .hero__foto {
+        animation-name: sai-direita;
+        animation-range: 0 60svh;
+      }
+      /* No celular a primeira tela é mais alta que a janela: a frase e o botão ficam abaixo da
+         dobra, então não se apagam, e o nome só começa a deslizar depois de lido. */
+      @media (max-width: 52rem) {
+        .hero__credencial,
+        .hero__frase,
+        .hero__acoes {
+          animation: none;
+        }
+        .hero__nome span {
+          animation-range: 35svh 110svh;
+        }
+        .hero__foto {
+          animation-range: 10svh 80svh;
+        }
+      }
     }
   }
 
