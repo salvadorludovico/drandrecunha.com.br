@@ -459,8 +459,11 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     grid-template-columns: repeat(3, 8.5rem);
     gap: 0.75rem;
   }
+  /* cada cartão fica no topo da linha, com o quadro no tamanho da coluna: um nome que quebra
+     em duas linhas ("Body and hormones") não estica nem alarga os quadros vizinhos */
   .mini-tema {
     display: grid;
+    align-content: start;
     gap: 0.45rem;
     font: 500 0.9rem/1.2 var(--sans);
     color: var(--titulo);
@@ -469,6 +472,8 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
   .mini-tema__quadro {
     display: grid;
     place-items: center;
+    width: 100%;
+    align-self: start;
     aspect-ratio: 4 / 3;
     border-radius: 8px;
     color: var(--papel);
