@@ -21,6 +21,12 @@ const pt = {
     sobreTitulo: "Ginecologista, psicanalista e professor da UFG",
     sobreTexto:
       "Ginecologia e obstetrícia, urologia e andrologia, sexualidade humana, terapia sexual e psicanálise no Campo Freudiano.",
+    menuAbrir: "Abrir menu",
+    menuFechar: "Fechar menu",
+    temasLinha: "Corpo, desejo, vínculos e identidade",
+    abordagemLinha: "Médico e psicanalista no mesmo consultório",
+    sobreLinha: "Formação, carta e currículo Lattes",
+    perguntasLinha: "Online, convênio e sigilo",
   },
   pendente: { foto: "foto profissional", confirmar: "confirmar", whatsapp: "número do WhatsApp" },
   hero: {
@@ -270,6 +276,12 @@ const en: Textos = {
     sobreTitulo: "Gynecologist, psychoanalyst and professor at UFG",
     sobreTexto:
       "Gynecology and obstetrics, urology and andrology, human sexuality, sex therapy and psychoanalysis in the Freudian Field.",
+    menuAbrir: "Open menu",
+    menuFechar: "Close menu",
+    temasLinha: "Body, desire, relationships and identity",
+    abordagemLinha: "Physician and psychoanalyst in the same office",
+    sobreLinha: "Training, letter and Lattes CV",
+    perguntasLinha: "Online visits, insurance and confidentiality",
   },
   pendente: { foto: "professional photo", confirmar: "to confirm", whatsapp: "WhatsApp number" },
   hero: {

@@ -1,23 +1,25 @@
 ---
-// Duas bandeiras; a do idioma atual fica marcada. A escolha fica salva no navegador
-// e vale sobre a detecção automática (ver o script em layouts/Base.astro).
-import Bandeira from "./Bandeira.astro";
+// Interruptor PT | EN em texto (bandeira representa país, não idioma). O idioma atual fica
+// preenchido. A escolha fica salva no navegador e vale sobre a detecção automática pelo idioma
+// do aparelho (ver o script em layouts/Base.astro). `escuro` é a versão de dentro do menu do celular.
 import type { Textos } from "../i18n/textos";
 interface Props {
   t: Textos;
   atual: "pt" | "en";
   caminhos?: { pt: string; en: string };
+  escuro?: boolean;
+  class?: string;
 }
-const { t, atual, caminhos = { pt: "/", en: "/en/" } } = Astro.props;
+const { t, atual, caminhos = { pt: "/", en: "/en/" }, escuro = false, class: classe } = Astro.props;
 ---
 
-<div class="idioma" role="group" aria-label={t.idioma.rotulo}>
+<div class:list={["idioma", { "idioma--escuro": escuro }, classe]} role="group" aria-label={t.idioma.rotulo}>
   <a href={caminhos.pt} hreflang="pt-BR" lang="pt-BR" data-idioma="pt" aria-current={atual === "pt" ? "true" : undefined} title={t.idioma.pt}>
-    <Bandeira pais="br" />
+    <span aria-hidden="true">PT</span>
     <span class="visualmente-oculto">{t.idioma.pt}</span>
   </a>
   <a href={caminhos.en} hreflang="en" lang="en" data-idioma="en" aria-current={atual === "en" ? "true" : undefined} title={t.idioma.en}>
-    <Bandeira pais="us" />
+    <span aria-hidden="true">EN</span>
     <span class="visualmente-oculto">{t.idioma.en}</span>
   </a>
 </div>
@@ -37,29 +39,49 @@ const { t, atual, caminhos = { pt: "/", en: "/en/" } } = Astro.props;
 <style>
   .idioma {
     display: flex;
-    gap: 0.35rem;
+    flex: none;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--fundo-2);
+    font: 600 0.75rem/1 var(--display);
+    letter-spacing: 0.1em;
   }
   .idioma a {
     display: grid;
     place-items: center;
-    width: 2.6rem;
-    height: 2.6rem;
+    min-width: 2.4rem;
+    min-height: 2.2rem;
+    padding-inline: 0.55rem;
     border-radius: 999px;
-    opacity: 0.45;
-    filter: grayscale(0.6);
+    color: var(--texto-suave);
+    text-decoration: none;
     transition:
-      opacity 0.2s ease,
-      filter 0.2s ease,
-      background-color 0.2s ease;
+      background-color 0.2s ease,
+      color 0.2s ease;
   }
   .idioma a:hover {
-    opacity: 1;
-    filter: none;
+    color: var(--titulo);
   }
   .idioma a[aria-current="true"] {
-    opacity: 1;
-    filter: none;
-    background: var(--fundo);
+    background: var(--botao-fundo);
+    color: var(--botao-texto);
+  }
+  /* dentro do menu escuro do celular */
+  .idioma--escuro {
+    background: rgba(244, 240, 232, 0.1);
+    font-size: 0.85rem;
+  }
+  .idioma--escuro a {
+    min-width: 3.5rem;
+    min-height: 2.75rem;
+    color: rgba(244, 240, 232, 0.6);
+  }
+  .idioma--escuro a:hover {
+    color: var(--papel);
+  }
+  .idioma--escuro a[aria-current="true"] {
+    background: var(--papel);
+    color: var(--noite);
   }
   .visualmente-oculto {
     position: absolute;

@@ -56,9 +56,34 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
       </div>
       <a href="#perguntas">{t.nav.perguntas}</a>
     </nav>
-    <TrocaIdioma t={t} atual={idioma} caminhos={caminhos} />
+    <TrocaIdioma t={t} atual={idioma} caminhos={caminhos} class="barra__idioma" />
     <a class="pilula pilula--escura barra__agendar" href={agendar} {...externo}>{t.nav.agendar}</a>
+    <button class="barra__menu" type="button" aria-haspopup="dialog" aria-controls="menu-celular" aria-label={t.nav.menuAbrir}>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+    </button>
   </header>
+
+  <!-- Menu do celular: tela inteira, seções em letra grande, idioma e WhatsApp no fim -->
+  <dialog id="menu-celular" class="menu" aria-label={t.nav.secoes}>
+    <div class="menu__topo">
+      <a class="barra__nome" href="#inicio" data-fecha><img class="barra__logo" src="/marca/selo.png" alt="" width="40" height="41" /></a>
+      <a class="pilula pilula--escura barra__agendar" href={agendar} {...externo}>{t.nav.agendar}</a>
+      <button class="barra__menu" type="button" data-fecha aria-label={t.nav.menuFechar}>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+      </button>
+    </div>
+    <nav class="menu__nav" aria-label={t.nav.secoes}>
+      <a href="#temas" data-fecha>{t.nav.temas}<small>{t.nav.temasLinha}</small></a>
+      <a href="#abordagem" data-fecha>{t.nav.abordagem}<small>{t.nav.abordagemLinha}</small></a>
+      <a href="#sobre" data-fecha>{t.nav.sobre}<small>{t.nav.sobreLinha}</small></a>
+      <a href="#perguntas" data-fecha>{t.nav.perguntas}<small>{t.nav.perguntasLinha}</small></a>
+    </nav>
+    <div class="menu__rodape">
+      <TrocaIdioma t={t} atual={idioma} caminhos={caminhos} escuro />
+      <a class="pilula pilula--luz menu__zap" href={agendar} {...externo}>{t.agendar.botao}</a>
+      <p class="menu__contato">{consultorio.whatsappExibicao} · {t.hero.lugar}</p>
+    </div>
+  </dialog>
 
   <main id="conteudo">
     <!-- 1. Primeira tela: nome em três linhas (referência: Lanserhof), camadas que se movem ao rolar -->
@@ -327,6 +352,27 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     </div>
   </footer>
   {mostrarSeletorVersoes && <TrocaVersao t={t} idioma={idioma} atual={hero} />}
+  <script>
+    // Menu do celular: abre como diálogo (o Esc e o foco preso vêm do navegador), trava a rolagem
+    // da página por trás e fecha ao tocar numa seção, no X, no logo ou ao alargar a janela.
+    const menu = document.getElementById("menu-celular") as HTMLDialogElement | null;
+    const abrir = document.querySelector<HTMLButtonElement>(".barra .barra__menu");
+    if (menu && abrir) {
+      abrir.addEventListener("click", () => {
+        menu.showModal();
+        document.documentElement.style.overflow = "hidden";
+        abrir.setAttribute("aria-expanded", "true");
+      });
+      menu.addEventListener("close", () => {
+        document.documentElement.style.overflow = "";
+        abrir.setAttribute("aria-expanded", "false");
+      });
+      menu.querySelectorAll("[data-fecha]").forEach((el) => el.addEventListener("click", () => menu.close()));
+      matchMedia("(min-width: 58.01rem)").addEventListener("change", (e) => {
+        if (e.matches && menu.open) menu.close();
+      });
+    }
+  </script>
 </Base>
 
 <style>
@@ -1305,11 +1351,121 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
   .agendar__mapa-rotulo + :global(.mapa) {
     margin-top: 1.25rem;
   }
+  /* ---------- Menu do celular ---------- */
+  .barra__menu {
+    display: none;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--fundo-2);
+    color: var(--titulo);
+    cursor: pointer;
+  }
   @media (max-width: 58rem) {
-    .barra :global(.idioma a) {
-      width: 2.2rem;
-      height: 2.2rem;
+    .barra__menu {
+      display: grid;
     }
+    .barra :global(.barra__idioma) {
+      display: none;
+    }
+    .barra__nome {
+      margin-right: auto;
+    }
+  }
+  .menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 1rem 1rem 1.5rem;
+    border: 0;
+    background: var(--noite);
+    color: var(--papel);
+    overflow-y: auto;
+  }
+  .menu[open] {
+    display: flex;
+    flex-direction: column;
+    animation: menu-entra 0.25s ease both;
+  }
+  @keyframes menu-entra {
+    from {
+      opacity: 0;
+      translate: 0 -0.75rem;
+    }
+  }
+  .menu::backdrop {
+    background: transparent;
+  }
+  /* mesma barra branca do site, com o X no lugar do ☰ */
+  .menu__topo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.45rem 0.45rem 0.6rem;
+    background: #fff;
+    border-radius: var(--raio);
+  }
+  .menu__topo .barra__nome {
+    margin-right: auto;
+  }
+  .menu__topo .barra__agendar {
+    padding-inline: 1rem;
+    min-height: 2.6rem;
+    background: var(--noite);
+    color: #fff;
+  }
+  .menu__topo .barra__menu {
+    display: grid;
+    background: #f1ede4;
+    color: var(--noite);
+  }
+  .menu__nav {
+    display: grid;
+    margin-top: 2rem;
+    padding-inline: 0.5rem;
+  }
+  .menu__nav a {
+    padding: 0.85rem 0;
+    border-bottom: 1px solid rgba(244, 240, 232, 0.12);
+    font: 500 clamp(1.6rem, 8vw, 2.1rem) / 1.1 var(--display);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--papel);
+    text-decoration: none;
+  }
+  .menu__nav a:hover,
+  .menu__nav a:focus-visible {
+    color: var(--luz);
+  }
+  .menu__nav small {
+    display: block;
+    margin-top: 0.3rem;
+    font: 400 1rem/1.3 var(--serif);
+    letter-spacing: 0;
+    text-transform: none;
+    color: rgba(244, 240, 232, 0.6);
+  }
+  .menu__rodape {
+    display: grid;
+    gap: 1rem;
+    margin-top: auto;
+    padding: 2rem 0.5rem 0;
+    justify-items: start;
+  }
+  .menu__zap {
+    justify-self: stretch;
+  }
+  .menu__contato {
+    margin: 0;
+    font-size: 0.9rem;
+    color: rgba(244, 240, 232, 0.6);
   }
   .agendar__telefone {
     text-decoration: none;
@@ -1390,10 +1546,6 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     .barra {
       gap: 0.5rem;
       padding: 0.45rem 0.45rem 0.45rem 0.6rem;
-    }
-    .barra :global(.idioma a) {
-      width: 2.1rem;
-      height: 2.1rem;
     }
     .barra__agendar {
       padding-inline: 1rem;
