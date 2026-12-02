@@ -86,7 +86,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
   </dialog>
 
   <main id="conteudo">
-    <!-- 1. Primeira tela: nome em três linhas (referência: Lanserhof), camadas que se movem ao rolar -->
+    <!-- 1. Primeira tela: nome em três linhas (referência: Lanserhof); parada ao rolar, a pedido -->
     {
       hero === "consultorio" ? (
         <HeroConsultorio t={t} agendar={agendar} externo={externo} />
@@ -698,43 +698,6 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     }
   }
 
-  /* Camadas que se movem ao rolar (navegadores com animação ligada à rolagem) */
-  @supports (animation-timeline: scroll()) {
-    @keyframes sobe {
-      to {
-        transform: translateY(-18vh);
-        opacity: 0.15;
-      }
-    }
-    @keyframes aproxima {
-      to {
-        transform: scale(1.12) translateY(6vh);
-      }
-    }
-    @keyframes sobe-devagar {
-      to {
-        transform: translateY(-8vh);
-      }
-    }
-    .hero__nome {
-      animation: sobe linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
-    }
-    .hero__frase,
-    .hero__acoes,
-    .hero__credencial {
-      animation: sobe-devagar linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
-    }
-    .hero__foto {
-      animation: aproxima linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
-    }
-  }
-
   /* ---------- Credenciais: quatro posições, cada uma troca na sua vez ---------- */
   .pilha {
     background: var(--superficie);
@@ -972,7 +935,22 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
   }
   @media (max-width: 34rem) {
     .temas__grade {
-      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    .tema {
+      padding: 0.6rem 0.6rem 1rem;
+    }
+    .tema__quadro {
+      margin-bottom: 0.8rem;
+    }
+    .tema h3 {
+      font-size: 1.2rem;
+      padding-inline: 0.15rem;
+    }
+    .tema p {
+      font-size: 0.9rem;
+      line-height: 1.4;
+      padding-inline: 0.15rem;
     }
   }
 
@@ -1025,6 +1003,25 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     }
     .metodo__titulo {
       position: static;
+    }
+    /* número ao lado do título; o texto usa a largura toda */
+    .metodo__passos li {
+      grid-template-columns: auto 1fr;
+      gap: 0.6rem 0.9rem;
+      align-items: baseline;
+      padding-block: 1.5rem;
+    }
+    .metodo__passos li > div {
+      display: contents;
+    }
+    .metodo__passos h3 {
+      margin: 0;
+    }
+    .metodo__passos p {
+      grid-column: 1 / -1;
+    }
+    .metodo__numero {
+      font-size: 1.75rem;
     }
   }
 
@@ -1491,6 +1488,65 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     .barra__agendar {
       padding-inline: 1rem;
       min-height: 2.6rem;
+    }
+  }
+  /* ---------- Celular: primeira tela com o botão visível e toques confortáveis ---------- */
+  @media (max-width: 52rem) {
+    .hero {
+      /* o retrato ocupa o que sobra da altura */
+      min-height: 100svh;
+      padding-block: 5.5rem 1rem;
+    }
+    .hero__foto {
+      flex: 1 1 14rem;
+      width: 100%;
+      height: auto;
+      min-height: 14rem;
+      max-height: 34rem;
+      aspect-ratio: auto;
+    }
+    .hero__foto img {
+      position: absolute;
+      inset: 0;
+      width: auto;
+      max-width: 100%;
+      aspect-ratio: 935 / 1501;
+      margin-inline: auto;
+    }
+    .hero__conteudo {
+      margin-top: 0.75rem;
+    }
+    .hero__credencial {
+      margin-bottom: 0.8rem;
+    }
+    .hero__nome {
+      font-size: clamp(2.25rem, 11vw, 4rem);
+    }
+    .hero__nome span:nth-child(-n + 2) {
+      display: inline;
+    }
+    .hero__frase {
+      margin-top: 0.8rem;
+      font-size: 1.2rem;
+    }
+    .hero__acoes {
+      margin-top: 1rem;
+      gap: 0.25rem 2rem;
+    }
+    .hero__link,
+    .agendar__telefone,
+    .agendar__dados a,
+    .temas__fecho a,
+    .barra__nome {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
+  }
+  /* no celular o link secundário quebra para baixo do botão e fica logo após a dobra */
+  @media (max-width: 34rem) {
+    .hero {
+      min-height: calc(100svh + 2.9rem);
     }
   }
 </style>

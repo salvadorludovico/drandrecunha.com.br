@@ -144,6 +144,12 @@ img {
   padding-inline: var(--margem);
 }
 
+/* celular: menos vazio entre as seções */
+@media (max-width: 52rem) {
+  :root {
+    --secao: 3.5rem;
+  }
+}
 .secao {
   padding-block: var(--secao);
 }
