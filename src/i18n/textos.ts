@@ -37,6 +37,7 @@ const pt = {
     agendar: "Agendar consulta",
     conhecer: "Conhecer a abordagem ↓",
     lugar: "Goiânia e online · Hora marcada e sigilo",
+    rolar: "Role para abrir",
   },
   pilha: {
     aria: "Formação e sociedades científicas",
@@ -246,6 +247,7 @@ const pt = {
     itens: [
       { id: "foto", nome: "Foto", descricao: "Primeira tela com a foto do Dr. André" },
       { id: "consultorio", nome: "Consultório", descricao: "Primeira tela com o consultório interativo" },
+      { id: "portal", nome: "Portal", descricao: "Primeira tela fechada que se abre ao rolar" },
     ],
   },
   rodape: {
@@ -292,6 +294,7 @@ const en: Textos = {
     agendar: "Book an appointment",
     conhecer: "See the approach ↓",
     lugar: "Goiânia and online · By appointment, in confidence",
+    rolar: "Scroll to open",
   },
   pilha: {
     aria: "Education and scientific societies",
@@ -501,6 +504,7 @@ const en: Textos = {
     itens: [
       { id: "foto", nome: "Photo", descricao: "First screen with Dr. André's photo" },
       { id: "consultorio", nome: "Office", descricao: "First screen with the interactive office" },
+      { id: "portal", nome: "Portal", descricao: "First screen starts closed and opens as you scroll" },
     ],
   },
   rodape: {

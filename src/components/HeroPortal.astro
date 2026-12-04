@@ -1,0 +1,362 @@
+---
+// Variante de teste da primeira tela: o "portal". A seção tem 2,5 telas de altura e um palco preso
+// (sticky) do tamanho da tela. Ela começa FECHADA por dois painéis que se encontram no meio; ao
+// rolar, os painéis saem pelas laterais, a foto assenta de um leve zoom para 1, a lavagem em duas
+// cores sobe, os dois pontos de luz viajam para cantos opostos e o nome cresce enquanto aperta o
+// espaçamento, com "André" indo para a esquerda e "Cunha" para a direita.
+//
+// Tudo é preso à POSIÇÃO da rolagem (nunca a um relógio), então fecha de novo ao subir. O script
+// escreve as variáveis --abre, --titulo, --foto e --pontos (0 a 1) na seção; o padrão delas no CSS
+// é 1, que é a tela aberta. Por isso, sem JavaScript ou com "reduzir movimento", a seção tem uma
+// tela de altura e já aparece aberta, sem painéis.
+//
+// As revelações do resto da página (títulos, fio, cartões) acontecem uma vez e não se desfazem;
+// todas dependem da classe `movimento` no <html>, que só entra sem o pedido de menos movimento.
+// Página: /teste/portal/ (fora do menu, sem indexação).
+import type { Textos } from "../i18n/textos";
+import { fotos } from "../data/consultorio";
+interface Props {
+  t: Textos;
+  agendar: string;
+  externo: Record<string, string>;
+}
+const { t, agendar, externo } = Astro.props;
+---
+
+<script is:inline>
+  // antes da primeira pintura, para a seção já nascer fechada (sem piscar aberta)
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) document.documentElement.classList.add("movimento");
+</script>
+
+<section id="inicio" class="portal">
+  <div class="portal__palco">
+    <div class="portal__imagem" aria-hidden={fotos.hero ? undefined : "true"}>
+      {fotos.hero && <img src={fotos.hero} alt={t.hero.fotoAlt} width="935" height="1501" />}
+    </div>
+    <div class="portal__duotom" aria-hidden="true"></div>
+    <div class="portal__veu" aria-hidden="true"></div>
+    <div class="portal__painel portal__painel--esq" aria-hidden="true"></div>
+    <div class="portal__painel portal__painel--dir" aria-hidden="true"></div>
+    <span class="portal__ponto portal__ponto--a" aria-hidden="true"></span>
+    <span class="portal__ponto portal__ponto--b" aria-hidden="true"></span>
+
+    <h1 class="portal__nome" aria-label="Dr. André Marquez Cunha">
+      <span aria-hidden="true">André</span>
+      <span aria-hidden="true">Cunha</span>
+    </h1>
+
+    <p class="portal__canto portal__canto--se">{t.hero.credencial}</p>
+    <p class="portal__canto portal__canto--sd">{t.hero.lugar}</p>
+    <div class="portal__canto portal__canto--ie">
+      <p class="portal__frase">{t.hero.frase} <span>{t.hero.destaque}</span></p>
+      <a class="pilula pilula--luz" href={agendar} {...externo}>{t.hero.agendar}</a>
+    </div>
+    <p class="portal__canto portal__canto--id" aria-hidden="true">{t.hero.rolar} <span>↓</span></p>
+  </div>
+</section>
+
+<script>
+  const raiz = document.documentElement;
+  const secao = document.querySelector<HTMLElement>(".portal");
+
+  if (secao && raiz.classList.contains("movimento")) {
+    // progresso cru (0 a 1) recortado num trecho e suavizado
+    const trecho = (p: number, de: number, ate: number) => Math.min(1, Math.max(0, (p - de) / (ate - de)));
+    const suave = (x: number) => x * x * (3 - 2 * x);
+    let pedido = 0;
+
+    const atualiza = () => {
+      pedido = 0;
+      const caixa = secao.getBoundingClientRect();
+      const curso = caixa.height - innerHeight;
+      const p = curso > 0 ? trecho(-caixa.top, 0, curso) : 1;
+      secao.style.setProperty("--abre", suave(trecho(p, 0, 0.62)).toFixed(4));
+      secao.style.setProperty("--titulo", suave(trecho(p, 0, 0.85)).toFixed(4));
+      secao.style.setProperty("--foto", suave(trecho(p, 0.05, 0.9)).toFixed(4));
+      secao.style.setProperty("--pontos", suave(trecho(p, 0.1, 0.8)).toFixed(4));
+    };
+    const agenda = () => {
+      if (!pedido) pedido = requestAnimationFrame(atualiza);
+    };
+    atualiza();
+    addEventListener("scroll", agenda, { passive: true });
+    addEventListener("resize", agenda);
+  }
+
+  // Revelações de entrada no resto da página: uma vez só, sem desfazer ao subir.
+  if (raiz.classList.contains("movimento") && "IntersectionObserver" in window) {
+    const alvos = document.querySelectorAll<HTMLElement>(
+      "#conteudo .secao .rotulo, #conteudo .secao h2, #conteudo .fio, #conteudo .tema, #conteudo .metodo li",
+    );
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add("visto");
+          observador.unobserve(e.target);
+        }
+      },
+      { rootMargin: "0px 0px -12% 0px" },
+    );
+    alvos.forEach((el) => {
+      // o que já passou da tela (aberta por âncora, por exemplo) fica revelado
+      if (el.getBoundingClientRect().bottom < 0) return;
+      el.classList.add("revela");
+      observador.observe(el);
+    });
+  }
+</script>
+
+<style>
+  .portal {
+    /* aberta por padrão: é o que aparece sem JavaScript ou com menos movimento */
+    --abre: 1;
+    --titulo: 1;
+    --foto: 1;
+    --pontos: 1;
+    --linha: 60%;
+    position: relative;
+    height: 100svh;
+    min-height: 34rem;
+    background: var(--noite, #0b0f17);
+    color: var(--papel);
+  }
+  :global(html.movimento) .portal {
+    --abre: 0;
+    --titulo: 0;
+    --foto: 0;
+    --pontos: 0;
+    height: 250svh;
+  }
+  .portal__palco {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 34rem;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* 1. imagem de fundo: começa um pouco ampliada e assenta em 1 */
+  .portal__imagem {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 55% 60% at 50% 55%, #1c2c48 0%, #111a2b 55%, #0b0f17 100%);
+    scale: calc(1.15 - 0.15 * var(--foto));
+    transform-origin: 50% 60%;
+    will-change: scale;
+  }
+  .portal__imagem img {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    translate: -50% 0;
+    height: 88%;
+    width: auto;
+    max-width: none;
+    -webkit-mask-image: linear-gradient(to top, transparent 0, #000 9%);
+    mask-image: linear-gradient(to top, transparent 0, #000 9%);
+  }
+
+  /* 2. lavagem em duas cores, de zero a pouca opacidade */
+  .portal__duotom {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, var(--luz) 0%, var(--marinho-2) 70%);
+    mix-blend-mode: overlay;
+    opacity: calc(0.38 * var(--foto));
+  }
+
+  /* 3. véu que escurece as bordas */
+  .portal__veu {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 45%, rgba(5, 8, 14, 0.8) 100%);
+    pointer-events: none;
+  }
+
+  /* 4. dois painéis um pouco maiores que meia tela, encontrando-se no meio */
+  .portal__painel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 52%;
+    background: var(--marinho);
+    will-change: translate;
+  }
+  .portal__painel--esq {
+    left: 0;
+    translate: calc(-105% * var(--abre)) 0;
+    background: linear-gradient(90deg, #0e1a30, var(--marinho));
+    box-shadow: inset -1px 0 0 rgba(244, 240, 232, 0.08);
+  }
+  .portal__painel--dir {
+    right: 0;
+    translate: calc(105% * var(--abre)) 0;
+    background: linear-gradient(270deg, #0e1a30, var(--marinho));
+  }
+  :global(html:not(.movimento)) .portal__painel {
+    display: none;
+  }
+
+  /* 5. dois pontos de luz que saem do centro para cantos opostos */
+  .portal__ponto {
+    position: absolute;
+    left: 50%;
+    top: var(--linha);
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--luz);
+    box-shadow:
+      0 0 10px 2px rgba(232, 162, 58, 0.9),
+      0 0 32px 8px rgba(232, 162, 58, 0.35);
+    pointer-events: none;
+  }
+  .portal__ponto--a {
+    translate: calc(-50% - 0.7rem - 40vw * var(--pontos)) calc(-50% - 1.6em - 42svh * var(--pontos));
+  }
+  .portal__ponto--b {
+    translate: calc(-50% + 0.7rem + 40vw * var(--pontos)) calc(-50% + 1.6em + 30svh * var(--pontos));
+  }
+
+  /* 6. o nome: cresce e aperta o espaçamento ao mesmo tempo; as metades se afastam */
+  .portal__nome {
+    position: absolute;
+    left: 50%;
+    top: var(--linha);
+    translate: -50% -50%;
+    scale: calc(1 + 0.12 * var(--titulo));
+    display: flex;
+    gap: 0.32em;
+    margin: 0;
+    white-space: nowrap;
+    font: 500 clamp(1.4rem, 6.4vw, 7.5rem) / 1 var(--display);
+    text-transform: uppercase;
+    /* Jost é larga e geométrica: pouco aperto já basta */
+    letter-spacing: calc(0.16em - 0.13em * var(--titulo));
+    color: var(--papel);
+    text-shadow: 0 2px 24px rgba(5, 8, 14, 0.45);
+    pointer-events: none;
+  }
+  .portal__nome span {
+    display: inline-block;
+    will-change: translate;
+  }
+  .portal__nome span:first-child {
+    translate: calc(-50% * var(--titulo)) 0;
+  }
+  .portal__nome span:last-child {
+    translate: calc(50% * var(--titulo)) 0;
+    /* o espaçamento depois da última letra deixaria o nome torto */
+    margin-right: calc(-0.16em + 0.13em * var(--titulo));
+  }
+
+  /* 7. metadados presos às bordas de cima e de baixo */
+  .portal__canto {
+    position: absolute;
+    margin: 0;
+    font: 500 0.78rem/1.5 var(--display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(244, 240, 232, 0.72);
+  }
+  .portal__canto--se {
+    top: 6.25rem;
+    left: clamp(1.25rem, 4vw, 3.5rem);
+  }
+  .portal__canto--sd {
+    top: 6.25rem;
+    right: clamp(1.25rem, 4vw, 3.5rem);
+    text-align: right;
+  }
+  .portal__canto--ie {
+    bottom: clamp(1.5rem, 5vh, 3rem);
+    left: clamp(1.25rem, 4vw, 3.5rem);
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    max-width: 24rem;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  .portal__frase {
+    margin: 0;
+    font: 400 1.05rem/1.45 var(--display);
+    color: var(--papel);
+  }
+  .portal__frase span {
+    color: var(--luz);
+  }
+  .portal__canto--id {
+    bottom: clamp(1.5rem, 5vh, 3rem);
+    right: clamp(1.25rem, 4vw, 3.5rem);
+    opacity: calc(1 - var(--abre));
+  }
+  .portal__canto--id span {
+    display: inline-block;
+    margin-left: 0.4em;
+    color: var(--luz);
+  }
+
+  @media (max-width: 52rem) {
+    /* no celular o nome fica abaixo da foto, sobre o fundo escuro, e não em cima do jaleco */
+    .portal {
+      --linha: calc(100% - 10.75rem);
+    }
+    .portal__imagem img {
+      height: min(62%, calc(100% - 21.5rem));
+      bottom: 12.75rem;
+    }
+    .portal__canto--se,
+    .portal__canto--sd {
+      top: 5.5rem;
+      font-size: 0.68rem;
+      max-width: 44%;
+    }
+    .portal__canto--ie {
+      left: 1rem;
+      right: 1rem;
+      bottom: 1.25rem;
+      max-width: none;
+      justify-items: stretch;
+      text-align: center;
+      gap: 0.75rem;
+    }
+    .portal__frase {
+      font-size: 0.95rem;
+    }
+    .portal__canto--id {
+      display: none;
+    }
+  }
+
+  /* Revelações de entrada do resto desta página: uma vez só (a classe .visto nunca sai). */
+  :global(html.movimento .revela) {
+    opacity: 0;
+    translate: 0 1.75rem;
+    transition:
+      opacity 0.8s ease,
+      translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  :global(html.movimento .revela.visto) {
+    opacity: 1;
+    translate: 0 0;
+  }
+  /* o fio da abordagem deixa de seguir a rolagem (que o apagava ao subir) e se desenha uma vez */
+  :global(html.movimento .fio.revela) {
+    opacity: 1;
+    translate: none;
+  }
+  :global(html.movimento .fio.revela path) {
+    animation: none;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.8s cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  :global(html.movimento .fio.revela.visto path) {
+    stroke-dashoffset: 0;
+  }
+</style>
