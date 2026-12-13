@@ -19,6 +19,8 @@ interface Props {
 }
 const { idioma, hero = "foto" } = Astro.props;
 const teste = hero !== "foto";
+// Versão emoções: a travessia já acolheu e convidou; o resto da página vem condensado (menos rolagem).
+const compacto = hero === "emocoes";
 const caminhos = teste ? { pt: `/teste/${hero}/`, en: `/en/teste/${hero}/` } : { pt: "/", en: "/en/" };
 const t = textos[idioma];
 const agendar = linkAgendar(t.mensagemWhatsapp);
@@ -87,7 +89,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     </div>
   </dialog>
 
-  <main id="conteudo">
+  <main id="conteudo" class:list={[{ compacto }]}>
     <!-- 1. Primeira tela: nome em três linhas (referência: Lanserhof); parada ao rolar, a pedido -->
     {
       hero === "consultorio" ? (
@@ -131,6 +133,8 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
       )
     }
 
+    {!compacto && (
+    <>
     <!-- 2. Credenciais: quatro posições, cada uma troca na sua vez -->
     <section class="pilha" aria-label={t.pilha.aria}>
       <div class="envoltorio pilha__linha">
@@ -151,7 +155,51 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
         </div>
       </div>
     </section>
+    </>
+    )}
 
+    {
+      compacto && (
+        <section id="abordagem" class="secao c-abordagem">
+          <div class="envoltorio">
+            <p class="rotulo">{t.abordagem.rotulo}</p>
+            <h2 class="c-abordagem__frase">
+              {t.abordagem.frase} <span class="destaque">{t.abordagem.destaque}</span>
+            </h2>
+            <div class="c-abordagem__duas">
+              <div>
+                <h3>{t.abordagem.medicoTitulo}</h3>
+                <p>{t.abordagem.medicoTexto}</p>
+              </div>
+              <div>
+                <h3>{t.abordagem.psiTitulo}</h3>
+                <p>{t.abordagem.psiTexto}</p>
+              </div>
+            </div>
+            <div id="temas" class="c-temas">
+              <h3 class="c-temas__titulo">{t.temas.titulo}</h3>
+              <ul class="c-temas__grade">
+                {
+                  temas.map((tema) => (
+                    <li class="c-tema">
+                      <span class="c-tema__icone" style={`background:${tema.cor}`}>
+                        <Desenho nome={tema.desenho} />
+                      </span>
+                      <span>
+                        <strong>{tema.titulo}</strong>
+                        <span>{tema.texto}</span>
+                      </span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </div>
+        </section>
+      )
+    }
+    {!compacto && (
+    <>
     <!-- 3. Abordagem -->
     <section id="abordagem" class="secao abordagem">
       <div class="envoltorio">
@@ -202,6 +250,8 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
         </p>
       </div>
     </section>
+    </>
+    )}
 
     <!-- 5. Método -->
     <section class="secao metodo">
@@ -226,6 +276,46 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
       </div>
     </section>
 
+    {
+      compacto && (
+        <section id="sobre" class="secao c-sobre">
+          <div class="envoltorio c-sobre__grade">
+            {fotos.retrato && <img class="c-sobre__foto" src={fotos.retrato} alt={t.sobre.fotoAlt} loading="lazy" />}
+            <div>
+              <p class="rotulo">{t.sobre.rotulo}</p>
+              <h2 class="c-sobre__titulo">{t.sobre.titulo}</h2>
+              <div class="c-sobre__carta">
+                {t.sobre.carta.map((p) => <p>{p}</p>)}
+              </div>
+              <ul class="c-credenciais" aria-label={t.pilha.aria}>
+                {
+                  t.pilha.itens.flat().map((c) => (
+                    <li>
+                      <strong>{c.sigla}</strong> <span>{c.nome}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+              <details class="trajetoria">
+                <summary>{t.sobre.formacaoAbrir}</summary>
+                <ol>
+                  {
+                    t.sobre.formacao.map((f) => (
+                      <li>
+                        {f.item} {f.pendente && <Pendente texto={f.pendente} />}
+                      </li>
+                    ))
+                  }
+                </ol>
+                <a class="pilula pilula--contorno" href={consultorio.lattes} target="_blank" rel="noopener noreferrer">{t.sobre.lattes}</a>
+              </details>
+            </div>
+          </div>
+        </section>
+      )
+    }
+    {!compacto && (
+    <>
     <!-- 6. Sobre (referência: bio da Esther Perel) -->
     <section id="sobre" class="secao sobre">
       <div class="envoltorio sobre__grade">
@@ -272,6 +362,8 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
         </div>
       </div>
     </section>
+    </>
+    )}
 
     <!-- 7. Perguntas -->
     <section id="perguntas" class="secao perguntas">
@@ -1553,6 +1645,245 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
   @media (max-width: 34rem) {
     .hero {
       min-height: calc(100svh + 2.9rem);
+    }
+  }
+  /* ---------- Versão emoções: resto da página condensado (main.compacto) ----------
+     A travessia já acolheu e convidou; aqui vêm os fatos, com menos rolagem:
+     abordagem + temas numa seção, método em linha, sobre + credenciais juntos,
+     perguntas em acordeão mais justo, agendamento e mapa juntos. */
+  .compacto {
+    --secao: clamp(3rem, 6vw, 4.75rem);
+  }
+  .c-abordagem__frase {
+    font-size: clamp(1.9rem, 3.6vw, 3rem);
+    max-width: 24ch;
+    line-height: 1.08;
+  }
+  .c-abordagem__frase .destaque {
+    color: var(--acento-texto);
+  }
+  .c-abordagem__duas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem clamp(2rem, 5vw, 4rem);
+    margin-top: 1.75rem;
+    font-size: 1.0625rem;
+  }
+  .c-abordagem__duas h3 {
+    font-size: 1.45rem;
+    margin-bottom: 0.4rem;
+  }
+  .c-temas {
+    margin-top: clamp(2.25rem, 4vw, 3rem);
+    padding-top: clamp(1.75rem, 3vw, 2.25rem);
+    border-top: 1px solid var(--linha);
+  }
+  .c-temas__titulo {
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    max-width: 30ch;
+  }
+  .c-temas__grade {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .c-tema {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 0.85rem;
+    align-items: center;
+    padding: 0.7rem 0.9rem 0.7rem 0.7rem;
+    border-radius: var(--raio);
+    background: var(--superficie);
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--texto-suave);
+  }
+  .c-tema strong {
+    display: block;
+    font: 400 1.15rem/1.2 var(--serif);
+    color: var(--titulo);
+  }
+  .c-tema__icone {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 10px;
+    color: var(--papel);
+  }
+  .c-tema__icone :global(svg) {
+    width: 72%;
+  }
+
+  /* método: quatro passos lado a lado, sem título preso */
+  .compacto .metodo__grade {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  .compacto .metodo .titulo {
+    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+    max-width: none;
+  }
+  .compacto .metodo__titulo {
+    position: static;
+  }
+  .compacto .metodo__passos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin: 0;
+  }
+  .compacto .metodo__passos li {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    padding-block: 1.25rem 0;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .compacto .metodo__numero {
+    font-size: 1.5rem;
+  }
+  .compacto .metodo__passos h3 {
+    font-size: 1.35rem;
+    margin-bottom: 0.35rem;
+  }
+
+  /* sobre + credenciais */
+  .c-sobre__grade {
+    display: grid;
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+  .c-sobre__foto {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 20%;
+    border-radius: 16px;
+  }
+  .c-sobre__titulo {
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+  }
+  .c-sobre__carta {
+    margin-top: 1.1rem;
+    display: grid;
+    gap: 0.75rem;
+    max-width: 44rem;
+    font-size: 1.0625rem;
+  }
+  .c-credenciais {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 1.5rem;
+    margin: 1.5rem 0 0;
+    padding: 1.1rem 0 0;
+    list-style: none;
+    border-top: 1px solid var(--linha);
+    font-size: 0.9rem;
+    line-height: 1.35;
+    color: var(--texto-suave);
+  }
+  .c-credenciais strong {
+    font: 500 0.95rem/1.35 var(--display);
+    letter-spacing: 0.04em;
+    color: var(--titulo);
+  }
+  .compacto .trajetoria {
+    margin-top: 1.25rem;
+  }
+
+  /* perguntas: acordeão mais justo */
+  .compacto .perguntas__lista summary {
+    padding-block: 0.95rem;
+    font-size: 1.2rem;
+  }
+  .compacto .perguntas__lista summary::after {
+    font-size: 1.5rem;
+  }
+  .compacto .perguntas__lista p {
+    padding-bottom: 1.1rem;
+  }
+  /* a nota repete a resposta da última pergunta (dúvidas do caso, só em consulta) */
+  .compacto .perguntas__nota {
+    display: none;
+  }
+  .compacto .perguntas .titulo {
+    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  }
+
+  /* agendamento + mapa: o convite já foi feito na cena calma; aqui ficam os dados práticos */
+  .compacto .agendar__titulo {
+    font-size: clamp(2rem, 4vw, 3rem);
+  }
+  .compacto .agendar__botao {
+    margin-top: 1.5rem;
+  }
+  .compacto .agendar__mapa-rotulo {
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .compacto :global(.mapa) {
+    margin-top: 1rem;
+  }
+  .compacto :global(.mapa__tela),
+  .compacto :global(.mapa__aviso) {
+    height: clamp(20rem, 30vw, 22rem);
+  }
+
+  @media (max-width: 60rem) {
+    .c-temas__grade {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .compacto .metodo__passos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 44rem) {
+    .c-abordagem__duas,
+    .c-temas__grade {
+      grid-template-columns: 1fr;
+    }
+    .c-temas__grade {
+      gap: 0.5rem;
+    }
+    .compacto .metodo__passos {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    /* no celular: número e título na mesma linha, como na página normal */
+    .compacto .metodo__passos li {
+      grid-template-columns: auto 1fr;
+      gap: 0.4rem 0.8rem;
+      align-items: baseline;
+      padding-block: 1rem;
+    }
+    .compacto .metodo__passos h3 {
+      margin: 0;
+    }
+    .c-sobre__grade {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .c-sobre__foto {
+      width: 9rem;
+      aspect-ratio: 1;
+      object-position: 50% 15%;
+    }
+    .c-tema {
+      grid-template-columns: 2.5rem 1fr;
+      padding: 0.55rem 0.75rem 0.55rem 0.55rem;
+      font-size: 0.9rem;
+    }
+    .c-tema__icone {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+    .c-credenciais {
+      grid-template-columns: 1fr;
     }
   }
 </style>
