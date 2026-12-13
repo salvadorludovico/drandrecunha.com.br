@@ -1,7 +1,7 @@
 ---
 // Variante de teste da primeira tela: o "portal". A seção tem 2,5 telas de altura e um palco preso
 // (sticky) do tamanho da tela. Ela começa FECHADA por dois painéis que se encontram no meio; ao
-// rolar, os painéis saem pelas laterais, a foto assenta de um leve zoom para 1, a lavagem em duas
+// rolar, os painéis saem pelas laterais, o fundo assenta de um leve zoom para 1, a lavagem em duas
 // cores sobe, os dois pontos de luz viajam para cantos opostos e o nome cresce enquanto aperta o
 // espaçamento, com "André" indo para a esquerda e "Cunha" para a direita.
 //
@@ -12,9 +12,10 @@
 //
 // As revelações do resto da página (títulos, fio, cartões) acontecem uma vez e não se desfazem;
 // todas dependem da classe `movimento` no <html>, que só entra sem o pedido de menos movimento.
+// Sem foto na primeira tela, a pedido do Salvador (13/12/2026): o rosto do Dr. André aparece só na
+// seção Sobre. A variável --foto ficou com o nome antigo e hoje move só o fundo e a lavagem.
 // Página: /teste/portal/ (fora do menu, sem indexação).
 import type { Textos } from "../i18n/textos";
-import { fotos } from "../data/consultorio";
 interface Props {
   t: Textos;
   agendar: string;
@@ -30,9 +31,7 @@ const { t, agendar, externo } = Astro.props;
 
 <section id="inicio" class="portal">
   <div class="portal__palco">
-    <div class="portal__imagem" aria-hidden={fotos.hero ? undefined : "true"}>
-      {fotos.hero && <img src={fotos.hero} alt={t.hero.fotoAlt} width="935" height="1501" />}
-    </div>
+    <div class="portal__imagem" aria-hidden="true"></div>
     <div class="portal__duotom" aria-hidden="true"></div>
     <div class="portal__veu" aria-hidden="true"></div>
     <div class="portal__painel portal__painel--esq" aria-hidden="true"></div>
@@ -137,7 +136,7 @@ const { t, agendar, externo } = Astro.props;
     isolation: isolate;
   }
 
-  /* 1. imagem de fundo: começa um pouco ampliada e assenta em 1 */
+  /* 1. fundo (sem foto): começa um pouco ampliado e assenta em 1 */
   .portal__imagem {
     position: absolute;
     inset: 0;
@@ -146,17 +145,6 @@ const { t, agendar, externo } = Astro.props;
     scale: calc(1.15 - 0.15 * var(--foto));
     transform-origin: 50% 60%;
     will-change: scale;
-  }
-  .portal__imagem img {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    translate: -50% 0;
-    height: 88%;
-    width: auto;
-    max-width: none;
-    -webkit-mask-image: linear-gradient(to top, transparent 0, #000 9%);
-    mask-image: linear-gradient(to top, transparent 0, #000 9%);
   }
 
   /* 2. lavagem em duas cores, de zero a pouca opacidade */
@@ -301,13 +289,9 @@ const { t, agendar, externo } = Astro.props;
   }
 
   @media (max-width: 52rem) {
-    /* no celular o nome fica abaixo da foto, sobre o fundo escuro, e não em cima do jaleco */
+    /* sem foto, o nome fica um pouco acima do meio, longe da frase e do botão de baixo */
     .portal {
-      --linha: calc(100% - 10.75rem);
-    }
-    .portal__imagem img {
-      height: min(62%, calc(100% - 21.5rem));
-      bottom: 12.75rem;
+      --linha: 46%;
     }
     .portal__canto--se,
     .portal__canto--sd {
