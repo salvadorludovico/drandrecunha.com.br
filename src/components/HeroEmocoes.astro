@@ -299,6 +299,11 @@ const ids = ["ansiedade", "medo", "tristeza", "raiva", "vazio"];
     --coral: #e07a5f;
     position: relative;
     isolation: isolate;
+    /* O fundo preso (sticky) tem margem de baixo negativa, então a caixa dele tem altura zero e ele
+       continua preso até uma tela inteira DEPOIS do fim da travessia, cobrindo a seção seguinte
+       (Abordagem) com a cor da cena calma. "clip" corta essa sobra sem criar área de rolagem, e o
+       sticky continua funcionando. */
+    overflow: clip;
     color: var(--tinta-clara);
   }
   .emocoes__defs {
