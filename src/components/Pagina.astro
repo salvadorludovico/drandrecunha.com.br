@@ -7,14 +7,15 @@ import TrocaIdioma from "./TrocaIdioma.astro";
 import Mapa from "./Mapa.astro";
 import HeroConsultorio from "./HeroConsultorio.astro";
 import HeroPortal from "./HeroPortal.astro";
+import HeroEmocoes from "./HeroEmocoes.astro";
 import TrocaVersao from "./TrocaVersao.astro";
 import { consultorio, linkAgendar, temasVisual, fotos, mostrarSeletorVersoes } from "../data/consultorio";
 import { textos, type Idioma } from "../i18n/textos";
 
 interface Props {
   idioma: Idioma;
-  // "consultorio" e "portal" = variantes de teste da primeira tela (/teste/consultorio/, /teste/portal/)
-  hero?: "foto" | "consultorio" | "portal";
+  // "consultorio", "portal" e "emocoes" = variantes de teste da primeira tela (/teste/<nome>/)
+  hero?: "foto" | "consultorio" | "portal" | "emocoes";
 }
 const { idioma, hero = "foto" } = Astro.props;
 const teste = hero !== "foto";
@@ -93,6 +94,8 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
         <HeroConsultorio t={t} agendar={agendar} externo={externo} />
       ) : hero === "portal" ? (
         <HeroPortal t={t} agendar={agendar} externo={externo} />
+      ) : hero === "emocoes" ? (
+        <HeroEmocoes t={t} agendar={agendar} externo={externo} />
       ) : (
     <section id="inicio" class="hero">
       <div class="hero__foto" aria-hidden={fotos.hero ? undefined : "true"}>

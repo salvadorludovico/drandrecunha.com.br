@@ -1,0 +1,848 @@
+---
+// Variante de teste da primeira tela: a "travessia pelas emoções" (/teste/emocoes/, fora do menu,
+// sem indexação). Uma abertura e cinco cenas de uma tela cada (ansiedade, medo, tristeza e luto,
+// raiva, vazio), cada uma com uma ilustração de linha animada e uma frase curta; a última cena é
+// calma (poltrona e luminária) e sugere a psicanálise com o Dr. André, com o WhatsApp de sempre.
+//
+// Linguagem visual: referências 10 e 11 de ../02-estrategia/3-referencias.md (granulado,
+// pontilhado, verde-azulado apagado com coral e amarelo; traço de tinta). Os desenhos são feitos
+// aqui à mão, em SVG: nada copiado das obras, nada gerado por IA nem de banco de imagens.
+//
+// Movimento: um fundo preso (sticky) troca de cor conforme a cena; o script escreve --p (0 a 1,
+// a passagem da cena pela tela) em cada cena, e o traço se desenha e a ilustração desliza com ele.
+// Os laços pequenos (piscar, chover, ferver) são CSS. Tudo depende da classe `movimento` no <html>,
+// que só entra sem o pedido de menos movimento: sem ela, cada cena tem o próprio fundo, o desenho
+// já aparece inteiro e nada se mexe.
+//
+// Copy: Resolução CFM nº 2.336/2023. Sem promessa de cura ou resultado, sem susto e sem dizer ao
+// leitor o que ele tem.
+import type { Textos } from "../i18n/textos";
+interface Props {
+  t: Textos;
+  agendar: string;
+  externo: Record<string, string>;
+}
+const { t, agendar, externo } = Astro.props;
+const e = t.emocoes;
+// cor de fundo de cada cena, na ordem de e.cenas
+const cores = ["#4b6a6c", "#1b2640", "#3b4c66", "#7f3526", "#55505f"];
+const ids = ["ansiedade", "medo", "tristeza", "raiva", "vazio"];
+---
+
+<script is:inline>
+  // antes da primeira pintura, para as cenas já nascerem no estado inicial (sem piscar)
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) document.documentElement.classList.add("movimento");
+</script>
+
+<div class="emocoes" data-cena="abertura">
+  <div class="emocoes__fundo" aria-hidden="true"></div>
+
+  <!-- Pontilhado das ilustrações: um padrão de pontos, mais denso embaixo (como gravura) -->
+  <svg class="emocoes__defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="em-pontos" width="5" height="5" patternUnits="userSpaceOnUse">
+        <circle cx="1.2" cy="1.3" r="0.75" fill="#0d1017"></circle>
+        <circle cx="3.7" cy="3.6" r="0.6" fill="#0d1017"></circle>
+      </pattern>
+      <linearGradient id="em-gradiente" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0.15" stop-color="#fff" stop-opacity="0"></stop>
+        <stop offset="1" stop-color="#fff" stop-opacity="0.75"></stop>
+      </linearGradient>
+      <mask id="em-sombra" maskContentUnits="objectBoundingBox">
+        <rect width="1" height="1" fill="url(#em-gradiente)"></rect>
+      </mask>
+      <radialGradient id="em-luz">
+        <stop offset="0" stop-color="#f2b552" stop-opacity="0.85"></stop>
+        <stop offset="1" stop-color="#f2b552" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+  </svg>
+
+  <!-- Abertura -->
+  <section id="inicio" class="cena cena--abertura">
+    <div class="envoltorio cena__grade">
+      <div class="cena__texto">
+        <h1 class="abertura__nome">Dr. André Marquez Cunha</h1>
+        <p class="abertura__credencial">{t.hero.credencial}</p>
+        <p class="abertura__frase">{e.frase} <span>{e.destaque}</span></p>
+        <p class="abertura__rolar" aria-hidden="true">{e.rolar} <span>↓</span></p>
+      </div>
+      <svg class="cena__desenho abertura__fio" viewBox="0 0 400 400" aria-hidden="true">
+        <path
+          class="traco"
+          pathLength="1"
+          d="M40 360 C 90 330 120 260 170 250 C 230 238 250 300 210 316 C 170 332 150 270 190 230 C 230 190 300 210 300 150 C 300 100 240 80 210 110 C 180 140 220 180 260 160 C 300 140 330 90 360 40"
+        ></path>
+        <circle class="abertura__ponto" cx="360" cy="40" r="7"></circle>
+      </svg>
+    </div>
+  </section>
+
+  {
+    e.cenas.map((cena, i) => (
+      <section class={`cena cena--${ids[i]}`} data-cena={ids[i]} style={`--cor:${cores[i]}`} aria-labelledby={`cena-${ids[i]}`}>
+        <div class="envoltorio cena__grade">
+          <div class="cena__texto">
+            <p class="cena__numero" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")} <span>/ 05</span>
+            </p>
+            <h2 id={`cena-${ids[i]}`} class="cena__nome">{cena.nome}</h2>
+            <p class="cena__frase">{cena.frase}</p>
+          </div>
+
+          {ids[i] === "ansiedade" && (
+            <svg class="cena__desenho" viewBox="0 0 400 400" aria-hidden="true">
+              <path class="chao" d="M50 334 H350" />
+              {/* pensamento embolado acima da cabeça: gira e treme devagar */}
+              <g class="rabisco">
+                <path
+                  class="traco"
+                  pathLength="1"
+                  d="M150 150 C 118 110 186 76 210 118 C 232 160 160 172 174 130 C 188 90 262 98 252 142 C 242 184 188 152 214 114 C 240 78 286 128 258 156 C 232 182 168 178 158 146 C 150 120 176 104 196 112"
+                />
+              </g>
+              <g class="tremor">
+                <path d="M164 206 l-14 -8 M160 226 l-16 0 M246 206 l14 -8 M250 226 l16 0" />
+              </g>
+              {/* figura abraçando os joelhos */}
+              <path class="massa massa--amarela" d="M166 334 C 158 296 164 262 186 250 L 224 250 C 246 262 252 298 242 334 Z" />
+              <path class="massa massa--pontos" d="M166 334 C 158 296 164 262 186 250 L 224 250 C 246 262 252 298 242 334 Z" />
+              <path class="linha" d="M166 334 C 158 296 164 262 186 250 L 224 250 C 246 262 252 298 242 334" />
+              <path class="linha" d="M182 300 C 182 270 236 268 238 302" />
+              <path class="linha" d="M172 286 C 196 306 226 304 244 286" />
+              <circle class="massa massa--coral" cx="205" cy="224" r="26" />
+              <circle class="massa massa--pontos" cx="205" cy="224" r="26" />
+              <circle class="linha" cx="205" cy="224" r="26" />
+              <path class="linha" d="M196 226 h4 M212 226 h4" />
+            </svg>
+          )}
+
+          {ids[i] === "medo" && (
+            <svg class="cena__desenho" viewBox="0 0 400 400" aria-hidden="true">
+              {/* a criatura grande e redonda sobe com a rolagem; os olhos piscam. Estranha, não ameaçadora */}
+              <g class="criatura">
+                <path class="massa massa--azul" d="M108 340 C 96 210 156 122 240 126 C 324 130 352 220 334 340 Z" />
+                <path class="massa massa--pontos" d="M108 340 C 96 210 156 122 240 126 C 324 130 352 220 334 340 Z" />
+                <path class="traco" pathLength="1" d="M108 340 C 96 210 156 122 240 126 C 324 130 352 220 334 340" />
+                <g class="olho" style="--atraso:0s">
+                  <circle class="massa massa--amarela" cx="206" cy="200" r="15" />
+                  <circle class="pupila" cx="203" cy="202" r="5.5" />
+                </g>
+                <g class="olho" style="--atraso:1.3s">
+                  <circle class="massa massa--amarela" cx="266" cy="190" r="12" />
+                  <circle class="pupila" cx="263" cy="192" r="4.5" />
+                </g>
+                <g class="olho" style="--atraso:2.4s">
+                  <circle class="massa massa--amarela" cx="242" cy="246" r="9" />
+                  <circle class="pupila" cx="240" cy="247" r="3.5" />
+                </g>
+              </g>
+              <ellipse class="morro" cx="200" cy="348" rx="196" ry="44" />
+              {/* figura pequena com uma lanterna */}
+              <circle class="brilho" cx="122" cy="300" r="46" fill="url(#em-luz)" />
+              <circle class="linha linha--clara" cx="86" cy="276" r="10" />
+              <path class="linha linha--clara" d="M80 324 L 84 290 H 94 L 98 324 M92 298 L 112 296" />
+              <rect class="massa massa--amarela" x="112" y="292" width="11" height="15" rx="2" />
+            </svg>
+          )}
+
+          {ids[i] === "tristeza" && (
+            <svg class="cena__desenho" viewBox="0 0 400 400" aria-hidden="true">
+              {/* nuvem pequena que acompanha a figura; a chuva cai em laço */}
+              <g class="nuvem">
+                <path class="massa massa--nevoa" d="M138 132 C 136 100 178 92 194 114 C 204 88 252 90 256 120 C 282 116 294 148 270 158 H 150 C 126 158 122 138 138 132 Z" />
+                <path class="massa massa--pontos" d="M138 132 C 136 100 178 92 194 114 C 204 88 252 90 256 120 C 282 116 294 148 270 158 H 150 C 126 158 122 138 138 132 Z" />
+                <path class="traco" pathLength="1" d="M138 132 C 136 100 178 92 194 114 C 204 88 252 90 256 120 C 282 116 294 148 270 158 H 150 C 126 158 122 138 138 132 Z" />
+              </g>
+              <g class="chuva">
+                {[160, 182, 204, 226, 248, 171, 215, 237].map((x, k) => (
+                  <path class="gota" style={`--atraso:${(k * 0.23).toFixed(2)}s`} d={`M${x} 172 v14`} />
+                ))}
+              </g>
+              {/* figura sentada, cabeça baixa */}
+              <circle class="massa massa--coral" cx="214" cy="238" r="20" />
+              <circle class="massa massa--pontos" cx="214" cy="238" r="20" />
+              <circle class="linha" cx="214" cy="238" r="20" />
+              <path class="massa massa--azul-claro" d="M190 324 C 184 290 188 270 198 258 H 224 C 236 272 240 296 236 324 Z" />
+              <path class="massa massa--pontos" d="M190 324 C 184 290 188 270 198 258 H 224 C 236 272 240 296 236 324 Z" />
+              <path class="linha" d="M190 324 C 184 290 188 270 198 258 H 224 C 236 272 240 296 236 324" />
+              <path class="linha linha--clara" d="M176 324 H 250 M186 324 L 180 356 M240 324 L 246 356" />
+              <ellipse class="poca" cx="214" cy="362" rx="70" ry="6" />
+            </svg>
+          )}
+
+          {ids[i] === "raiva" && (
+            <svg class="cena__desenho" viewBox="0 0 400 400" aria-hidden="true">
+              {/* chaleira no fogo: a tampa sacode, o vapor sobe, a chama tremula */}
+              <g class="vapor">
+                <path class="traco vapor__fio" pathLength="1" d="M318 214 C 302 194 332 180 318 160 C 304 140 334 124 322 100" />
+                <path class="vapor__fio vapor__fio--2" d="M300 200 C 290 184 312 172 302 154" />
+              </g>
+              <path class="massa massa--coral" d="M128 322 C 118 252 150 218 200 218 C 250 218 282 252 272 322 Z" />
+              <path class="massa massa--pontos" d="M128 322 C 118 252 150 218 200 218 C 250 218 282 252 272 322 Z" />
+              <path class="linha" d="M128 322 C 118 252 150 218 200 218 C 250 218 282 252 272 322 Z" />
+              <path class="linha linha--clara linha--grossa" d="M268 272 C 296 262 306 244 318 222" />
+              <path class="linha linha--clara" d="M150 228 C 160 172 240 172 250 228" />
+              <g class="tampa">
+                <ellipse class="massa massa--amarela" cx="200" cy="216" rx="40" ry="8" />
+                <ellipse class="linha" cx="200" cy="216" rx="40" ry="8" />
+                <circle class="massa massa--amarela" cx="200" cy="204" r="6" />
+              </g>
+              <path class="linha linha--clara" d="M110 334 H 290" />
+              <g class="chamas">
+                <path class="chama" style="--atraso:0s" d="M172 352 C 164 342 172 336 176 328 C 180 336 188 342 180 352 Z" />
+                <path class="chama" style="--atraso:.2s" d="M196 354 C 186 342 196 332 200 322 C 204 332 214 342 204 354 Z" />
+                <path class="chama" style="--atraso:.4s" d="M220 352 C 212 342 220 336 224 328 C 228 336 236 342 228 352 Z" />
+              </g>
+            </svg>
+          )}
+
+          {ids[i] === "vazio" && (
+            <svg class="cena__desenho" viewBox="0 0 400 400" aria-hidden="true">
+              {/* um anel grande e oco gira devagar, com um ponto de luz à deriva; a figura senta na borda e olha */}
+              <g class="anel">
+                <circle class="traco anel__linha" pathLength="1" cx="168" cy="176" r="118" />
+              </g>
+              <circle class="anel__pontilhado" cx="168" cy="176" r="98" />
+              <circle class="ponto-luz" cx="128" cy="150" r="5" />
+              <path class="linha linha--clara" d="M230 330 H 370" />
+              <circle class="massa massa--coral" cx="308" cy="280" r="13" />
+              <circle class="linha" cx="308" cy="280" r="13" />
+              <path class="linha linha--clara" d="M306 294 L 300 328" />
+              <g class="perna">
+                <path class="linha linha--clara" d="M300 328 L 278 332 L 280 362" />
+              </g>
+            </svg>
+          )}
+        </div>
+      </section>
+    ))
+  }
+
+  <!-- Cena final: calma. A poltrona e a luminária acesa; o convite para a análise. -->
+  <section class="cena cena--calma" data-cena="calma" aria-labelledby="cena-calma">
+    <div class="envoltorio cena__grade">
+      <div class="cena__texto">
+        <p class="rotulo">{e.calma.rotulo}</p>
+        <h2 id="cena-calma" class="calma__titulo">{e.calma.titulo}</h2>
+        <p class="calma__texto">{e.calma.texto}</p>
+        <div class="calma__acoes">
+          <a class="pilula pilula--luz" href={agendar} {...externo}>{t.agendar.botao}</a>
+          <a class="calma__link" href="#abordagem">{e.calma.conhecer}</a>
+        </div>
+        <p class="calma__lugar">{t.hero.lugar}</p>
+      </div>
+      <svg class="cena__desenho" viewBox="0 0 400 400" aria-hidden="true">
+        <circle class="brilho brilho--lento" cx="304" cy="150" r="110" fill="url(#em-luz)" />
+        <ellipse class="tapete" cx="200" cy="352" rx="160" ry="14" />
+        <!-- poltrona -->
+        <path class="massa massa--poltrona" d="M104 344 V 252 Q 104 238 118 240 L 124 242 V 204 Q 124 182 150 182 H 230 Q 256 182 256 204 V 242 L 262 240 Q 276 238 276 252 V 344 Z" />
+        <path class="massa massa--pontos" d="M104 344 V 252 Q 104 238 118 240 L 124 242 V 204 Q 124 182 150 182 H 230 Q 256 182 256 204 V 242 L 262 240 Q 276 238 276 252 V 344 Z" />
+        <path class="traco" pathLength="1" d="M104 344 V 252 Q 104 238 118 240 L 124 242 V 204 Q 124 182 150 182 H 230 Q 256 182 256 204 V 242 L 262 240 Q 276 238 276 252 V 344" />
+        <path class="linha" d="M124 290 H 256 M124 242 V 290 M256 242 V 290 M114 344 v 12 M266 344 v 12" />
+        <!-- luminária -->
+        <path class="linha" d="M318 352 V 148 M296 352 H 340" />
+        <path class="massa massa--amarela" d="M286 148 L 350 148 L 334 110 L 302 110 Z" />
+        <path class="linha" d="M286 148 L 350 148 L 334 110 L 302 110 Z" />
+        <!-- planta -->
+        <path class="massa massa--verde" d="M48 352 L 54 318 H 82 L 88 352 Z" />
+        <path class="linha" d="M48 352 L 54 318 H 82 L 88 352 Z" />
+        <g class="folhas">
+          <path class="linha" d="M68 318 C 60 290 44 280 34 262 M68 318 C 70 282 84 268 92 246 M68 318 C 66 296 62 270 70 240" />
+        </g>
+      </svg>
+    </div>
+  </section>
+</div>
+
+<script>
+  const raiz = document.documentElement;
+  const caixa = document.querySelector<HTMLElement>(".emocoes");
+
+  if (caixa && raiz.classList.contains("movimento")) {
+    const cenas = [...caixa.querySelectorAll<HTMLElement>(".cena")];
+    const limita = (x: number) => Math.min(1, Math.max(0, x));
+    let pedido = 0;
+
+    const atualiza = () => {
+      pedido = 0;
+      const altura = innerHeight;
+      let ativa: HTMLElement | null = null;
+      let menor = Infinity;
+      for (const cena of cenas) {
+        const r = cena.getBoundingClientRect();
+        // 0 quando o topo da cena entra por baixo, 1 quando o fundo dela sai por cima
+        const p = limita((altura - r.top) / (altura + r.height));
+        cena.style.setProperty("--p", p.toFixed(4));
+        const distancia = Math.abs(r.top + r.height / 2 - altura / 2);
+        if (distancia < menor) {
+          menor = distancia;
+          ativa = cena;
+        }
+      }
+      for (const cena of cenas) cena.classList.toggle("ativa", cena === ativa);
+      if (ativa) caixa.dataset.cena = ativa.dataset.cena ?? "abertura";
+    };
+    const agenda = () => {
+      if (!pedido) pedido = requestAnimationFrame(atualiza);
+    };
+    atualiza();
+    addEventListener("scroll", agenda, { passive: true });
+    addEventListener("resize", agenda);
+  }
+</script>
+
+<style>
+  .emocoes {
+    --tinta-clara: #f4f0e8;
+    --amarelo: #f2c14e;
+    --coral: #e07a5f;
+    position: relative;
+    isolation: isolate;
+    color: var(--tinta-clara);
+  }
+  .emocoes__defs {
+    position: absolute;
+  }
+
+  /* ---------- fundo preso que troca de cor (só com movimento) ---------- */
+  .emocoes__fundo {
+    display: none;
+  }
+  :global(html.movimento) .emocoes__fundo {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: -1;
+    height: 100lvh;
+    margin-bottom: -100lvh;
+    background: var(--noite);
+    transition: background-color 0.9s ease;
+  }
+  /* granulado por cima de tudo, como papel de gravura */
+  .emocoes__fundo::after,
+  .cena::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.22;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+  .emocoes[data-cena="ansiedade"] .emocoes__fundo {
+    background-color: #4b6a6c;
+  }
+  .emocoes[data-cena="medo"] .emocoes__fundo {
+    background-color: #1b2640;
+  }
+  .emocoes[data-cena="tristeza"] .emocoes__fundo {
+    background-color: #3b4c66;
+  }
+  .emocoes[data-cena="raiva"] .emocoes__fundo {
+    background-color: #7f3526;
+  }
+  .emocoes[data-cena="vazio"] .emocoes__fundo {
+    background-color: #55505f;
+  }
+  .emocoes[data-cena="calma"] .emocoes__fundo {
+    background-color: var(--fundo);
+  }
+
+  /* ---------- cenas ---------- */
+  .cena {
+    --p: 1; /* sem movimento: desenho inteiro e parado */
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    align-items: center;
+    padding-block: 7rem 4rem;
+    background: var(--cor, var(--noite));
+  }
+  .cena > * {
+    position: relative;
+  }
+  :global(html.movimento) .cena {
+    --p: 0;
+    background: transparent;
+  }
+  :global(html.movimento) .cena::before {
+    display: none; /* o granulado vem do fundo preso */
+  }
+  .cena__grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+  /* as cenas alternam o lado do desenho */
+  .cena:nth-of-type(odd) .cena__desenho {
+    order: -1;
+  }
+  .cena.cena--abertura .cena__desenho {
+    order: 0;
+  }
+  .cena__texto {
+    max-width: 32rem;
+  }
+  .cena__numero {
+    font: 500 0.875rem/1 var(--display);
+    letter-spacing: 0.2em;
+    color: var(--amarelo);
+    margin-bottom: 1.5rem;
+  }
+  .cena__numero span {
+    color: rgba(244, 240, 232, 0.6);
+  }
+  .cena__nome {
+    font-family: var(--display);
+    font-size: clamp(0.95rem, 1.4vw, 1.05rem);
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--tinta-clara);
+    margin-bottom: 1rem;
+  }
+  .cena__frase {
+    font-family: var(--serif);
+    font-size: clamp(1.75rem, 3.6vw, 2.9rem);
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+    color: var(--tinta-clara);
+    text-wrap: balance;
+  }
+  .cena__desenho {
+    width: 100%;
+    max-width: 30rem;
+    justify-self: center;
+    overflow: visible;
+    fill: none;
+    stroke: var(--tinta-clara);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* entrada do texto e deslize do desenho, presos à rolagem */
+  :global(html.movimento) .cena__texto {
+    opacity: 0;
+    translate: 0 1.5rem;
+    transition:
+      opacity 0.8s ease,
+      translate 0.8s ease;
+  }
+  :global(html.movimento) .cena.ativa .cena__texto {
+    opacity: 1;
+    translate: 0 0;
+  }
+  :global(html.movimento) .cena__desenho {
+    translate: 0 calc((0.5 - var(--p)) * 5rem);
+  }
+
+  /* ---------- peças das ilustrações ---------- */
+  .traco {
+    /* pathLength="1": 1px é o traço inteiro */
+    stroke-dasharray: 1px;
+    stroke-dashoffset: max(0px, calc(1px - var(--p) * 2.6px));
+  }
+  .linha {
+    fill: none;
+    stroke: #15171c; /* contorno de tinta sobre as massas de cor, como linogravura */
+  }
+  .linha--clara {
+    stroke: var(--tinta-clara);
+  }
+  .linha--grossa {
+    stroke-width: 6;
+  }
+  .cena--calma .linha {
+    stroke: var(--titulo);
+  }
+  .massa {
+    stroke: none;
+  }
+  .massa--amarela {
+    fill: var(--amarelo);
+  }
+  .massa--coral {
+    fill: var(--coral);
+  }
+  .massa--azul {
+    fill: #2e4672;
+  }
+  .massa--azul-claro {
+    fill: #7f98b5;
+  }
+  .massa--nevoa {
+    fill: #a9b8c9;
+  }
+  .massa--verde {
+    fill: #7a8f6b;
+  }
+  .massa--poltrona {
+    fill: #c9542f;
+  }
+  .massa--pontos {
+    fill: url(#em-pontos);
+    mask: url(#em-sombra);
+  }
+  .pupila {
+    fill: #0d1017;
+    stroke: none;
+  }
+  .chao,
+  .morro {
+    stroke: rgba(244, 240, 232, 0.5);
+  }
+  .morro {
+    fill: #101a2e;
+    stroke: none;
+  }
+  .brilho {
+    stroke: none;
+  }
+  .poca {
+    fill: rgba(244, 240, 232, 0.12);
+    stroke: none;
+  }
+  .gota {
+    stroke: #c9d6e6;
+    stroke-width: 2.2;
+  }
+  .chama {
+    fill: var(--amarelo);
+    stroke: none;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  .vapor__fio--2 {
+    opacity: 0.6;
+  }
+  .anel__linha {
+    stroke-width: 2;
+  }
+  .anel__pontilhado {
+    stroke: rgba(244, 240, 232, 0.35);
+    stroke-dasharray: 2 12;
+  }
+  .ponto-luz {
+    fill: var(--luz);
+    stroke: none;
+  }
+  .tapete {
+    fill: var(--fundo-2);
+    stroke: none;
+  }
+
+  /* laços curtos e lentos: só com movimento (o global.css já desliga tudo com menos movimento) */
+  :global(html.movimento) .rabisco {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: gira 5s ease-in-out infinite alternate;
+  }
+  :global(html.movimento) .tremor {
+    animation: treme 0.6s steps(2) infinite;
+  }
+  :global(html.movimento) .criatura {
+    translate: 0 calc((1 - min(1, var(--p) * 2)) * 70px);
+  }
+  :global(html.movimento) .olho {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: pisca 4.5s var(--atraso) infinite;
+  }
+  :global(html.movimento) .brilho {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: pulsa 3s ease-in-out infinite alternate;
+  }
+  :global(html.movimento) .brilho--lento {
+    animation-duration: 6s;
+  }
+  :global(html.movimento) .nuvem {
+    animation: flutua 6s ease-in-out infinite alternate;
+  }
+  :global(html.movimento) .gota {
+    animation: cai 1.4s var(--atraso) linear infinite;
+  }
+  :global(html.movimento) .tampa {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: sacode 1.8s ease-in-out infinite;
+  }
+  :global(html.movimento) .chama {
+    animation: tremula 0.9s var(--atraso) ease-in-out infinite alternate;
+  }
+  :global(html.movimento) .vapor__fio--2 {
+    stroke-dasharray: 6 8;
+    animation: sobe 2.4s linear infinite;
+  }
+  :global(html.movimento) .anel {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: gira-inteiro 60s linear infinite;
+  }
+  :global(html.movimento) .anel__pontilhado {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: gira-inteiro 90s linear infinite reverse;
+  }
+  :global(html.movimento) .ponto-luz {
+    animation: deriva 9s ease-in-out infinite alternate;
+  }
+  :global(html.movimento) .perna {
+    transform-box: fill-box;
+    transform-origin: 100% 0; /* o joelho, onde a perna sai da borda */
+    animation: balanca 3.2s ease-in-out infinite alternate;
+  }
+  :global(html.movimento) .folhas {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: balanca-folha 5s ease-in-out infinite alternate;
+  }
+  @keyframes gira {
+    from {
+      rotate: -5deg;
+    }
+    to {
+      rotate: 5deg;
+    }
+  }
+  @keyframes treme {
+    50% {
+      translate: 1.5px -1px;
+    }
+  }
+  @keyframes pisca {
+    0%,
+    90%,
+    100% {
+      scale: 1 1;
+    }
+    94% {
+      scale: 1 0.1;
+    }
+  }
+  @keyframes pulsa {
+    from {
+      opacity: 0.55;
+      scale: 0.92;
+    }
+    to {
+      opacity: 1;
+      scale: 1.05;
+    }
+  }
+  @keyframes flutua {
+    to {
+      translate: 10px -4px;
+    }
+  }
+  @keyframes cai {
+    from {
+      translate: 0 -8px;
+      opacity: 0;
+    }
+    20% {
+      opacity: 1;
+    }
+    to {
+      translate: 0 70px;
+      opacity: 0;
+    }
+  }
+  @keyframes sacode {
+    0%,
+    60%,
+    100% {
+      rotate: 0deg;
+      translate: 0 0;
+    }
+    70% {
+      rotate: -4deg;
+      translate: 0 -3px;
+    }
+    80% {
+      rotate: 3deg;
+      translate: 0 -2px;
+    }
+    90% {
+      rotate: -2deg;
+      translate: 0 0;
+    }
+  }
+  @keyframes tremula {
+    to {
+      scale: 0.85 1.15;
+    }
+  }
+  @keyframes sobe {
+    to {
+      stroke-dashoffset: -28;
+    }
+  }
+  @keyframes gira-inteiro {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes deriva {
+    50% {
+      translate: 60px -30px;
+    }
+    to {
+      translate: 120px 20px;
+    }
+  }
+  @keyframes balanca {
+    to {
+      rotate: 10deg;
+    }
+  }
+  @keyframes balanca-folha {
+    to {
+      rotate: 3deg;
+    }
+  }
+
+  /* ---------- abertura ---------- */
+  .cena--abertura {
+    background: var(--noite);
+  }
+  .abertura__nome {
+    font: 500 0.875rem/1.4 var(--display);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--tinta-clara);
+  }
+  .abertura__credencial {
+    font: 400 0.875rem/1.4 var(--sans);
+    color: rgba(244, 240, 232, 0.65);
+    margin-top: 0.35rem;
+  }
+  .abertura__frase {
+    margin-top: 2.25rem;
+    font-family: var(--serif);
+    font-size: clamp(2.3rem, 5.4vw, 4.4rem);
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    color: var(--tinta-clara);
+    text-wrap: balance;
+  }
+  .abertura__frase span {
+    color: var(--luz);
+  }
+  .abertura__rolar {
+    margin-top: 2.5rem;
+    font: 500 0.8125rem/1 var(--display);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(244, 240, 232, 0.6);
+  }
+  .abertura__rolar span {
+    display: inline-block;
+  }
+  :global(html.movimento) .abertura__rolar span {
+    animation: desce 1.6s ease-in-out infinite;
+  }
+  @keyframes desce {
+    50% {
+      translate: 0 5px;
+    }
+  }
+  .abertura__fio {
+    stroke: var(--luz);
+    stroke-width: 3;
+  }
+  .abertura__ponto {
+    fill: var(--luz);
+    stroke: none;
+  }
+  /* a abertura se desenha sozinha ao carregar, não com a rolagem */
+  :global(html.movimento) .cena--abertura .cena__texto {
+    opacity: 1;
+    translate: 0 0;
+  }
+  :global(html.movimento) .abertura__fio .traco {
+    animation: desenha 2.6s 0.2s ease-out both;
+  }
+  :global(html.movimento) .abertura__ponto {
+    animation: aparece 0.6s 2.6s ease-out both;
+  }
+  @keyframes desenha {
+    from {
+      stroke-dashoffset: 1px;
+    }
+    to {
+      stroke-dashoffset: 0px;
+    }
+  }
+  @keyframes aparece {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+
+  /* ---------- calma: volta às cores por papel da página ---------- */
+  .cena--calma {
+    background: var(--fundo);
+    color: var(--texto);
+  }
+  .cena--calma .cena__desenho {
+    stroke: var(--titulo);
+  }
+  .calma__titulo {
+    font-size: clamp(2.2rem, 4.8vw, 3.8rem);
+    max-width: 16ch;
+  }
+  .calma__texto {
+    margin-top: 1.5rem;
+    max-width: 34rem;
+  }
+  .calma__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+    margin-top: 2.25rem;
+  }
+  .calma__link {
+    font: 500 0.95rem/1.2 var(--sans);
+    color: var(--acento-texto);
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+    padding-block: 0.6rem 0.15rem;
+  }
+  .calma__lugar {
+    margin-top: 1.5rem;
+    font-size: 0.95rem;
+    color: var(--texto-suave);
+  }
+
+  /* ---------- celular: desenho em cima, texto embaixo ---------- */
+  @media (max-width: 52rem) {
+    .cena {
+      min-height: 92svh;
+      padding-block: 6rem 3rem;
+    }
+    .cena__grade {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+    .cena .cena__desenho,
+    .cena:nth-of-type(odd) .cena__desenho {
+      order: -1;
+      max-width: min(20rem, 78vw);
+    }
+    .cena.cena--abertura .cena__desenho {
+      order: 1;
+      max-width: 9rem;
+      justify-self: end;
+      margin-top: -1rem;
+    }
+    .cena--calma .cena__desenho {
+      max-width: min(17rem, 70vw);
+    }
+  }
+</style>

@@ -240,6 +240,27 @@ const pt = {
       },
     },
   },
+  // Versão de teste /teste/emocoes/: travessia pelas emoções antes do resto da página.
+  // Resolução CFM nº 2.336/2023: sem promessa de cura ou resultado, sem susto, sem diagnóstico do leitor.
+  emocoes: {
+    frase: "Nem tudo o que a gente sente cabe numa palavra.",
+    destaque: "Mas dá para começar por uma.",
+    rolar: "Role devagar",
+    cenas: [
+      { nome: "Ansiedade", frase: "Às vezes o pensamento corre na frente, e o corpo tenta acompanhar." },
+      { nome: "Medo", frase: "Há medos que ainda não têm nome. Eles também merecem ser ouvidos." },
+      { nome: "Tristeza e luto", frase: "Perder alguém, ou uma parte da vida, pede tempo. E, às vezes, companhia." },
+      { nome: "Raiva", frase: "A raiva costuma guardar algo importante. Vale escutar o que ela diz." },
+      { nome: "Vazio", frase: "E há dias em que falta alguma coisa que nem se sabe nomear." },
+    ],
+    calma: {
+      rotulo: "Um lugar para falar",
+      titulo: "Nada disso precisa ser carregado em silêncio.",
+      texto:
+        "Na psicanálise, você fala no seu ritmo, e o que sente pode, aos poucos, ganhar palavras. O Dr. André Marquez Cunha, médico e psicanalista, atende em Goiânia e online, com hora marcada e sigilo.",
+      conhecer: "Conhecer a abordagem ↓",
+    },
+  },
   versoes: {
     botao: "Versões do site",
     titulo: "Versões do site",
@@ -248,6 +269,7 @@ const pt = {
       { id: "foto", nome: "Foto", descricao: "Primeira tela com a foto do Dr. André" },
       { id: "consultorio", nome: "Consultório", descricao: "Primeira tela com o consultório interativo" },
       { id: "portal", nome: "Portal", descricao: "Primeira tela fechada que se abre ao rolar" },
+      { id: "emocoes", nome: "Emoções", descricao: "Uma travessia pelas emoções ao rolar a página" },
     ],
   },
   rodape: {
@@ -497,6 +519,25 @@ const en: Textos = {
       },
     },
   },
+  emocoes: {
+    frase: "Not everything we feel fits into a word.",
+    destaque: "But we can start with one.",
+    rolar: "Scroll slowly",
+    cenas: [
+      { nome: "Anxiety", frase: "Sometimes thoughts run ahead, and the body tries to keep up." },
+      { nome: "Fear", frase: "Some fears don't have a name yet. They deserve to be heard too." },
+      { nome: "Sadness and grief", frase: "Losing someone, or a part of life, takes time. And sometimes, company." },
+      { nome: "Anger", frase: "Anger often holds something important. It's worth hearing what it says." },
+      { nome: "Emptiness", frase: "And there are days when something is missing that we can't quite name." },
+    ],
+    calma: {
+      rotulo: "A place to talk",
+      titulo: "None of this has to be carried in silence.",
+      texto:
+        "In psychoanalysis, you speak at your own pace, and what you feel can, little by little, find words. Dr. André Marquez Cunha, physician and psychoanalyst, sees patients in Goiânia and online, by appointment and in confidence.",
+      conhecer: "See the approach ↓",
+    },
+  },
   versoes: {
     botao: "Site versions",
     titulo: "Site versions",
@@ -505,6 +546,7 @@ const en: Textos = {
       { id: "foto", nome: "Photo", descricao: "First screen with Dr. André's photo" },
       { id: "consultorio", nome: "Office", descricao: "First screen with the interactive office" },
       { id: "portal", nome: "Portal", descricao: "First screen starts closed and opens as you scroll" },
+      { id: "emocoes", nome: "Emotions", descricao: "A journey through emotions as you scroll" },
     ],
   },
   rodape: {
