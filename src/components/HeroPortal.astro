@@ -3,7 +3,8 @@
 // (sticky) do tamanho da tela. Ela começa FECHADA por dois painéis que se encontram no meio; ao
 // rolar, os painéis saem pelas laterais, o fundo assenta de um leve zoom para 1, a lavagem em duas
 // cores sobe, os dois pontos de luz viajam para cantos opostos e o nome cresce enquanto aperta o
-// espaçamento, com "André" indo para a esquerda e "Cunha" para a direita.
+// espaçamento. "André Cunha" fica junto (decisão do Salvador, 14/12/2026): o que a abertura revela,
+// no centro, logo abaixo do nome, é a frase e o botão de agendar.
 //
 // Tudo é preso à POSIÇÃO da rolagem (nunca a um relógio), então fecha de novo ao subir. O script
 // escreve as variáveis --abre, --titulo, --foto e --pontos (0 a 1) na seção; o padrão delas no CSS
@@ -46,7 +47,7 @@ const { t, agendar, externo } = Astro.props;
 
     <p class="portal__canto portal__canto--se">{t.hero.credencial}</p>
     <p class="portal__canto portal__canto--sd">{t.hero.lugar}</p>
-    <div class="portal__canto portal__canto--ie">
+    <div class="portal__centro">
       <p class="portal__frase">{t.hero.frase} <span>{t.hero.destaque}</span></p>
       <a class="pilula pilula--luz" href={agendar} {...externo}>{t.hero.agendar}</a>
     </div>
@@ -113,7 +114,7 @@ const { t, agendar, externo } = Astro.props;
     --titulo: 1;
     --foto: 1;
     --pontos: 1;
-    --linha: 60%;
+    --linha: 40%;
     position: relative;
     height: 100svh;
     min-height: 34rem;
@@ -209,7 +210,7 @@ const { t, agendar, externo } = Astro.props;
     translate: calc(-50% + 0.7rem + 40vw * var(--pontos)) calc(-50% + 1.6em + 30svh * var(--pontos));
   }
 
-  /* 6. o nome: cresce e aperta o espaçamento ao mesmo tempo; as metades se afastam */
+  /* 6. o nome: cresce e aperta o espaçamento ao mesmo tempo, sempre junto */
   .portal__nome {
     position: absolute;
     left: 50%;
@@ -230,13 +231,8 @@ const { t, agendar, externo } = Astro.props;
   }
   .portal__nome span {
     display: inline-block;
-    will-change: translate;
-  }
-  .portal__nome span:first-child {
-    translate: calc(-50% * var(--titulo)) 0;
   }
   .portal__nome span:last-child {
-    translate: calc(50% * var(--titulo)) 0;
     /* o espaçamento depois da última letra deixaria o nome torto */
     margin-right: calc(-0.16em + 0.13em * var(--titulo));
   }
@@ -259,20 +255,25 @@ const { t, agendar, externo } = Astro.props;
     right: clamp(1.25rem, 4vw, 3.5rem);
     text-align: right;
   }
-  .portal__canto--ie {
-    bottom: clamp(1.5rem, 5vh, 3rem);
-    left: clamp(1.25rem, 4vw, 3.5rem);
+  /* 8. o que a abertura revela, no centro: a frase e o botão. Aparece na segunda metade da
+     abertura (opacidade de --abre * 2 - 1) e sobe um pouco; parado, já está à vista. */
+  .portal__centro {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--linha) + clamp(4.5rem, 9vw, 8.5rem));
+    translate: -50% calc((1 - var(--abre)) * 1.5rem);
+    width: min(36rem, calc(100% - 2.5rem));
     display: grid;
-    justify-items: start;
-    gap: 1rem;
-    max-width: 24rem;
-    text-transform: none;
-    letter-spacing: normal;
+    justify-items: center;
+    gap: 1.5rem;
+    text-align: center;
+    opacity: calc(var(--abre) * 2 - 1);
   }
   .portal__frase {
     margin: 0;
-    font: 400 1.05rem/1.45 var(--display);
+    font: 400 clamp(1.15rem, 1.6vw, 1.5rem) / 1.45 var(--display);
     color: var(--papel);
+    text-wrap: balance;
   }
   .portal__frase span {
     color: var(--luz);
@@ -289,9 +290,9 @@ const { t, agendar, externo } = Astro.props;
   }
 
   @media (max-width: 52rem) {
-    /* sem foto, o nome fica um pouco acima do meio, longe da frase e do botão de baixo */
+    /* nome um pouco acima do meio, com a frase e o botão logo abaixo */
     .portal {
-      --linha: 46%;
+      --linha: 38%;
     }
     .portal__canto--se,
     .portal__canto--sd {
@@ -299,20 +300,22 @@ const { t, agendar, externo } = Astro.props;
       font-size: 0.68rem;
       max-width: 44%;
     }
-    .portal__canto--ie {
-      left: 1rem;
-      right: 1rem;
-      bottom: 1.25rem;
-      max-width: none;
-      justify-items: stretch;
-      text-align: center;
-      gap: 0.75rem;
+    /* junto, o nome cabe maior no celular */
+    .portal__nome {
+      font-size: clamp(1.9rem, 9.5vw, 3rem);
+    }
+    .portal__centro {
+      top: calc(var(--linha) + 4rem);
+      gap: 1.25rem;
     }
     .portal__frase {
-      font-size: 0.95rem;
+      font-size: 1.05rem;
     }
     .portal__canto--id {
-      display: none;
+      right: 50%;
+      translate: 50% 0;
+      bottom: 1.5rem;
+      white-space: nowrap;
     }
   }
 
