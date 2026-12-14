@@ -9,6 +9,7 @@ import HeroConsultorio from "./HeroConsultorio.astro";
 import HeroPortal from "./HeroPortal.astro";
 import HeroEmocoes from "./HeroEmocoes.astro";
 import TrocaVersao from "./TrocaVersao.astro";
+import Credenciais from "./Credenciais.astro";
 import { consultorio, linkAgendar, temasVisual, fotos, mostrarSeletorVersoes } from "../data/consultorio";
 import { textos, type Idioma } from "../i18n/textos";
 
@@ -136,25 +137,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     {!compacto && (
     <>
     <!-- 2. Credenciais: quatro posições, cada uma troca na sua vez -->
-    <section class="pilha" aria-label={t.pilha.aria}>
-      <div class="envoltorio pilha__linha">
-        <p class="pilha__rotulo">{t.pilha.rotulo}</p>
-        <div class="pilha__grade">
-          {
-            t.pilha.itens.map((posicao, s) => (
-              <ul class="pilha__posicao" style={`--s:${s}`}>
-                {posicao.map((c, j) => (
-                  <li style={`--j:${j}`}>
-                    <strong>{c.sigla}</strong>
-                    <span>{c.nome}</span>
-                  </li>
-                ))}
-              </ul>
-            ))
-          }
-        </div>
-      </div>
-    </section>
+    <Credenciais t={t} />
     </>
     )}
 
@@ -287,15 +270,6 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
               <div class="c-sobre__carta">
                 {t.sobre.carta.map((p) => <p>{p}</p>)}
               </div>
-              <ul class="c-credenciais" aria-label={t.pilha.aria}>
-                {
-                  t.pilha.itens.flat().map((c) => (
-                    <li>
-                      <strong>{c.sigla}</strong> <span>{c.nome}</span>
-                    </li>
-                  ))
-                }
-              </ul>
               <details class="trajetoria">
                 <summary>{t.sobre.formacaoAbrir}</summary>
                 <ol>
@@ -311,6 +285,7 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
               </details>
             </div>
           </div>
+          <Credenciais t={t} class="c-sobre__credenciais" />
         </section>
       )
     }
@@ -793,114 +768,6 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     }
     .hero__lugar {
       display: none;
-    }
-  }
-
-  /* ---------- Credenciais: quatro posições, cada uma troca na sua vez ---------- */
-  .pilha {
-    background: var(--superficie);
-    border-bottom: 1px solid var(--linha);
-  }
-  .pilha__linha {
-    display: flex;
-    align-items: center;
-    gap: 2.5rem;
-    padding-block: 1.75rem;
-  }
-  .pilha__rotulo {
-    font: 500 0.8125rem/1.3 var(--display);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--texto-suave);
-    flex: none;
-    max-width: 9rem;
-  }
-  .pilha__grade {
-    flex: 1;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.5rem;
-  }
-  .pilha__posicao {
-    position: relative;
-    height: 6.75rem;
-    margin: 0;
-    padding: 0 0 0 1.25rem;
-    list-style: none;
-    overflow: hidden;
-    border-left: 1px solid var(--linha);
-  }
-  .pilha__posicao li {
-    position: absolute;
-    inset: 0 0 0 1.25rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.2rem;
-    opacity: 0;
-    animation: troca 8s cubic-bezier(0.3, 0.9, 0.3, 1) infinite;
-    /* cada posição troca 1 s depois da anterior; os dois itens se alternam a cada 4 s */
-    animation-delay: calc(var(--s) * 1s + var(--j) * 4s - 8s);
-  }
-  .pilha__posicao strong {
-    font-family: var(--display);
-    font-weight: 500;
-    font-size: clamp(1.3rem, 2.2vw, 1.85rem);
-    letter-spacing: 0.04em;
-    line-height: 1.1;
-    color: var(--titulo);
-  }
-  .pilha__posicao span {
-    font-size: 0.85rem;
-    line-height: 1.3;
-    color: var(--texto-suave);
-  }
-  /* o item cai do alto, fica, e é empurrado para baixo quando o outro chega */
-  @keyframes troca {
-    0% {
-      transform: translateY(-110%);
-      opacity: 0;
-    }
-    5% {
-      transform: translateY(0);
-      opacity: 1;
-    }
-    50% {
-      transform: translateY(0);
-      opacity: 1;
-    }
-    55% {
-      transform: translateY(110%);
-      opacity: 0;
-    }
-    100% {
-      transform: translateY(110%);
-      opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .pilha__posicao {
-      height: auto;
-      display: grid;
-      gap: 0.75rem;
-    }
-    .pilha__posicao li {
-      position: static;
-      opacity: 1;
-    }
-  }
-  @media (max-width: 60rem) {
-    .pilha__linha {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 1rem;
-    }
-    .pilha__rotulo {
-      max-width: none;
-    }
-    .pilha__grade {
-      width: 100%;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -1776,22 +1643,13 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     max-width: 44rem;
     font-size: 1.0625rem;
   }
-  .c-credenciais {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem 1.5rem;
-    margin: 1.5rem 0 0;
-    padding: 1.1rem 0 0;
-    list-style: none;
-    border-top: 1px solid var(--linha);
-    font-size: 0.9rem;
-    line-height: 1.35;
-    color: var(--texto-suave);
+  /* o mesmo painel de credenciais das outras versões, como faixa no pé do Sobre */
+  .c-sobre {
+    padding-bottom: 0; /* a faixa de credenciais fecha a seção */
   }
-  .c-credenciais strong {
-    font: 500 0.95rem/1.35 var(--display);
-    letter-spacing: 0.04em;
-    color: var(--titulo);
+  .c-sobre :global(.c-sobre__credenciais) {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--linha);
   }
   .compacto .trajetoria {
     margin-top: 1.25rem;
@@ -1881,9 +1739,6 @@ const temas = t.temas.itens.map((item, i) => ({ ...item, ...temasVisual[i] }));
     .c-tema__icone {
       width: 2.5rem;
       height: 2.5rem;
-    }
-    .c-credenciais {
-      grid-template-columns: 1fr;
     }
   }
 </style>

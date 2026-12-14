@@ -1,0 +1,141 @@
+---
+// Credenciais: quatro posições, cada uma troca na sua vez (os logotipos "caem" um de cada vez).
+// Usado logo abaixo da primeira tela em produção e nas versões de teste, e no pé da seção Sobre
+// da versão emoções (/teste/emocoes/). Com movimento reduzido, vira uma lista parada.
+import type { Textos } from "../i18n/textos";
+interface Props {
+  t: Textos;
+  class?: string;
+}
+const { t, class: classe } = Astro.props;
+---
+
+<section class:list={["pilha", classe]} aria-label={t.pilha.aria}>
+  <div class="envoltorio pilha__linha">
+    <p class="pilha__rotulo">{t.pilha.rotulo}</p>
+    <div class="pilha__grade">
+      {
+        t.pilha.itens.map((posicao, s) => (
+          <ul class="pilha__posicao" style={`--s:${s}`}>
+            {posicao.map((c, j) => (
+              <li style={`--j:${j}`}>
+                <strong>{c.sigla}</strong>
+                <span>{c.nome}</span>
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- Credenciais: quatro posições, cada uma troca na sua vez ---------- */
+  .pilha {
+    background: var(--superficie);
+    border-bottom: 1px solid var(--linha);
+  }
+  .pilha__linha {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    padding-block: 1.75rem;
+  }
+  .pilha__rotulo {
+    font: 500 0.8125rem/1.3 var(--display);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+    flex: none;
+    max-width: 9rem;
+  }
+  .pilha__grade {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .pilha__posicao {
+    position: relative;
+    height: 6.75rem;
+    margin: 0;
+    padding: 0 0 0 1.25rem;
+    list-style: none;
+    overflow: hidden;
+    border-left: 1px solid var(--linha);
+  }
+  .pilha__posicao li {
+    position: absolute;
+    inset: 0 0 0 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    opacity: 0;
+    animation: troca 8s cubic-bezier(0.3, 0.9, 0.3, 1) infinite;
+    /* cada posição troca 1 s depois da anterior; os dois itens se alternam a cada 4 s */
+    animation-delay: calc(var(--s) * 1s + var(--j) * 4s - 8s);
+  }
+  .pilha__posicao strong {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+    color: var(--titulo);
+  }
+  .pilha__posicao span {
+    font-size: 0.85rem;
+    line-height: 1.3;
+    color: var(--texto-suave);
+  }
+  /* o item cai do alto, fica, e é empurrado para baixo quando o outro chega */
+  @keyframes troca {
+    0% {
+      transform: translateY(-110%);
+      opacity: 0;
+    }
+    5% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    50% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    55% {
+      transform: translateY(110%);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(110%);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pilha__posicao {
+      height: auto;
+      display: grid;
+      gap: 0.75rem;
+    }
+    .pilha__posicao li {
+      position: static;
+      opacity: 1;
+    }
+  }
+  @media (max-width: 60rem) {
+    .pilha__linha {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .pilha__rotulo {
+      max-width: none;
+    }
+    .pilha__grade {
+      width: 100%;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
